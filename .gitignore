@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Google Cloud credentials
+backend/credentials/
+backend/.env
+
+# Ignore generated audio files but keep the audio folder
+backend/audio/*
+!backend/audio/.gitkeep
