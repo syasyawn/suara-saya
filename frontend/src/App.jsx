@@ -4,6 +4,7 @@ import BackButton from './components/BackButton'
 import EmergencyButton from './components/EmergencyButton'
 import PictureCard from './components/PictureCard'
 import CategoryPage from './components/CategoryPage'
+import { useState, useEffect } from 'react'
 
 const categories = [
   {
@@ -42,8 +43,6 @@ const categories = [
     color: 'express'
   },
 ]
-
-import { useState } from 'react'
 
 const foodItems = [
   { phrase: "I don't like this", image: "/images/food/I don_t like this.png" },
@@ -134,92 +133,70 @@ const expressItems = [
   { phrase: "Stop", image: "/images/express-myself/Stop.png" },
 ]
 
+
 function App() {
   const [selectedCategory, setSelectedCategory] = useState(null)
-     if (selectedCategory === 'Food & Drinks') {
-      return (
-        <CategoryPage
-          title="Food & Drinks"
-          items={foodItems}
-          onBack={() => setSelectedCategory(null)}
-        />
-      )
-    }
 
-    if (selectedCategory === 'Feelings') {
-      return (
-        <CategoryPage
-          title="Feelings"
-          items={feelingsItems}
-          onBack={() => setSelectedCategory(null)}
-        />
-      )
-    }
+  const [calm, setCalm] = useState(() => {
+    try { return localStorage.getItem('calm') === '1' } catch { return false }
+  })
 
-    if (selectedCategory === 'Daily Needs') {
-      return (
-        <CategoryPage
-          title="Daily Needs"
-          items={dailyItems}
-          onBack={() => setSelectedCategory(null)}
-        />
-      )
-    }
+  useEffect(() => {
+    try { localStorage.setItem('calm', calm ? '1' : '0') } catch {}
+  }, [calm])
 
-    if (selectedCategory === 'Activities') {
-      return (
-        <CategoryPage
-          title="Activities"
-          items={activitiesItems}
-          onBack={() => setSelectedCategory(null)}
-        />
-      )
-    }
-
-    if (selectedCategory === 'People') {
-      return (
-        <CategoryPage
-          title="People"
-          items={peopleItems}
-          onBack={() => setSelectedCategory(null)}
-        />
-      )
-    }
-
-    if (selectedCategory === 'Express Myself') {
-      return (
-        <CategoryPage
-          title="Express Myself"
-          items={expressItems}
-          onBack={() => setSelectedCategory(null)}
-        />
-      )
-    }
+  const categoryItems = {
+    'Food & Drinks': foodItems,
+    'Feelings': feelingsItems,
+    'Daily Needs': dailyItems,
+    'Activities': activitiesItems,
+    'People': peopleItems,
+    'Express Myself': expressItems,
+  }
 
   return (
-    <main className="home-page">
-      <Background />
-      <header className="page-header">
-        <h1>Suara Saya</h1>
-        <p>What would you like to say today?</p>
-      </header>
+    <div className={calm ? 'app calm' : 'app'}>
+      <Background calm={calm} />
 
-      <section className="category-grid">
-        {categories.map((category) => (
-          <button
-            className={`category-card ${category.color}`}
-            key={category.name}
-            onClick={() => setSelectedCategory(category.name)}
-            >
-              <img src={category.image} alt="" />
-              <span>{category.name}</span>
-            </button>
-        ))}
-      </section>
+      <button
+        className="calm-toggle"
+        onClick={() => setCalm((c) => !c)}
+        aria-pressed={calm}
+        aria-label="Toggle background motion"
+      >
+        {calm ? '▶ Motion' : '⏸ Calm'}
+      </button>
 
-    <EmergencyButton />
-    </main>
-    
+      {selectedCategory ? (
+        <CategoryPage
+          title={selectedCategory}
+          items={categoryItems[selectedCategory]}
+          onBack={() => setSelectedCategory(null)}
+        />
+      ) : (
+        <main className="home-page">
+          <header className="page-header">
+            <h1>Suara Saya</h1>
+            <p>What would you like to say today?</p>
+          </header>
+
+          <section className="category-grid">
+            {categories.map((category) => (
+              <button
+                className={`category-card ${category.color}`}
+                key={category.name}
+                onClick={() => setSelectedCategory(category.name)}
+              >
+                <img src={category.image} alt="" />
+                <span>{category.name}</span>
+              </button>
+            ))}
+          </section>
+
+          <EmergencyButton />
+        </main>
+      )}
+    </div>
   )
 }
 

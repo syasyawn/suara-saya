@@ -4,18 +4,19 @@
   margin: 0;
 }
 
+.app {
+  position: relative;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #aee1ff 0%, #d7efff 50%, #eff9ff 100%);
+}
+
 .home-page {
   min-height: 100vh;
   padding: 35px 50px;
-  background: linear-gradient(
-    180deg,
-    #aee1ff 0%,
-    #d7efff 50%,
-    #eff9ff 100%
-  );
   font-family: Arial, sans-serif;
   position: relative;
-  overflow: hidden;
+  z-index: 1;
+  padding-bottom: 100px;
 }
 
 .page-header {
@@ -24,7 +25,7 @@
 }
 
 .page-header h1 {
-  font-size: 42px;
+  font-size: 56px;
   color: #34445c;
   margin: 0 0 8px;
 }
@@ -90,15 +91,15 @@
 }
 
 .daily {
-  background: #dceeff;
+  background: #cde8fa;
 }
 
 .activities {
-  background: #e2f5d5;
+  background: #d5ebcb;
 }
 
 .people {
-  background: #eee3ff;
+  background: #dccdf5;
 }
 
 .express {
@@ -116,7 +117,7 @@
   color: white;
   border: none;
   border-radius: 16px;
-  padding: 18px 45px;
+  padding: 20px 70px;
   font-size: 23px;
   font-weight: bold;
   cursor: pointer;
@@ -128,97 +129,6 @@
   }
 }
 
-/* decorative clouds */
-.home-page::before,
-.home-page::after {
-  content: "☁";
-  position: absolute;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 110px;
-  pointer-events: none;
-  z-index: 0;
-  animation: float-cloud 6s ease-in-out infinite alternate;
-}
-
-.home-page::before {
-  top: 10px;
-  left: 20px;
-  font-size: 110px;
-}
-
-.home-page::after {
-  top: 100px;
-  right: 25px;
-  font-size: 85px;
-  animation-delay: 2s;
-}
-
-/* gentle floating animation */
-@keyframes float-cloud {
-  from {
-    transform: translateY(0);
-  }
-
-  to {
-    transform: translateY(12px);
-  }
-}
-
-
-.extra-clouds {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.extra-clouds span {
-  position: absolute;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 65px;
-  animation: float-cloud 7s ease-in-out infinite alternate;
-}
-
-.extra-clouds span:first-child {
-  top: 35%;
-  left: 3%;
-}
-
-.extra-clouds span:last-child {
-  top: 65%;
-  right: 3%;
-  font-size: 90px;
-  animation-delay: 3s;
-}
-
-/* green meadow at the bottom */
-.home-page {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.home-page::marker {
-  content: none;
-}
-
-/* meadow shape */
-.home-page .meadow {
-  position: absolute;
-  bottom: 0;
-  left: -5%;
-  width: 110%;
-  height: 170px;
-  background: linear-gradient(
-    180deg,
-    #a8df9b,
-    #79c879
-  );
-  border-radius: 50% 50% 0 0 / 45% 45% 0 0;
-  z-index: 0;
-  pointer-events: none;
-}
 
 .picture-grid {
   display: grid;
@@ -296,6 +206,7 @@
   color: #173b55;
   text-decoration: underline;
 }
+
 
 /* keep the interface above the decorations */
 .page-header,

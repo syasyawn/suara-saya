@@ -1,4 +1,3 @@
-import Background from './Background'
 import BackButton from './BackButton'
 import EmergencyButton from './EmergencyButton'
 import PictureCard from './PictureCard'
@@ -6,8 +5,6 @@ import PictureCard from './PictureCard'
 function CategoryPage({ title, items, onBack }) {
     return (
   <main className="home-page category-page">
-    <Background />
-
     <BackButton onClick={onBack} />
 
     <h1>{title}</h1>
