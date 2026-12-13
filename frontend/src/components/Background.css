@@ -1,0 +1,150 @@
+/* Background scene. All classes start with bg- so they can't clash. */
+
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #aee1ff 0%, #d7efff 50%, #eff9ff 100%);
+}
+
+/* ---------- Sun ---------- */
+/* Negative delays start the sun mid-sky so it's visible even if Calm
+   mode freezes it on load. Keep both durations identical. */
+.bg-sun-travel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: bg-sun-across 90s linear infinite;
+  animation-delay: -25s;
+}
+.bg-sun {
+  display: block;
+  animation: bg-sun-arc 90s ease-in-out infinite;
+  animation-delay: -25s;
+}
+@keyframes bg-sun-across {
+  from { transform: translateX(-200px); }
+  to   { transform: translateX(calc(100vw + 20px)); }
+}
+@keyframes bg-sun-arc {
+  0%, 100% { transform: translateY(150px); }
+  50%      { transform: translateY(20px); }
+}
+
+.bg-sun-rays,
+.bg-sun-core { transform-origin: 100px 100px; }
+.bg-sun-rays { animation: bg-sun-spin 30s linear infinite; }
+.bg-sun-core { animation: bg-sun-pulse 4s ease-in-out infinite; }
+@keyframes bg-sun-spin { to { transform: rotate(360deg); } }
+@keyframes bg-sun-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* ---------- Rainbow ---------- */
+.bg-rainbow {
+  position: absolute;
+  left: 50%;
+  bottom: 80px;
+  width: min(110vw, 1200px);
+  aspect-ratio: 2 / 1;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 3.5s ease-in-out;
+}
+.bg-rainbow.is-on { opacity: 0.65; }
+.bg-rainbow svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- Birds ---------- */
+.bg-bird {
+  position: absolute;
+  left: 0;
+  animation: bg-bird-fly linear infinite;
+}
+@keyframes bg-bird-fly {
+  from { transform: translateX(-120px); }
+  to   { transform: translateX(calc(100vw + 120px)); }
+}
+
+/* Flaps in short bursts, then glides */
+.bg-bird-wings {
+  display: block;
+  height: auto;
+  transform-origin: 50% 80%;
+  animation: bg-flap 7s linear infinite;
+}
+@keyframes bg-flap {
+  0%, 24%, 100% { transform: scaleY(1); }
+  4%, 12%, 20%  { transform: scaleY(0.35); }
+  8%, 16%       { transform: scaleY(1); }
+}
+
+/* ---------- Clouds ---------- */
+.bg-cloud {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: var(--size);
+  opacity: var(--opacity);
+  /* each cloud at its own speed (about 8-14s per sway) */
+  animation: bg-cloud-float calc(var(--duration) / 15) ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+.bg-cloud-shape {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: bg-cloud-bob 7s ease-in-out infinite alternate;
+}
+@keyframes bg-cloud-float {
+  from { transform: translate(-22px, 0); }
+  to   { transform: translate(22px, -8px); }
+}
+@keyframes bg-cloud-bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px); }
+}
+
+/* ---------- Hills + flowers ---------- */
+.bg-hills {
+  position: absolute;
+  inset: 0;
+}
+.bg-hill {
+  position: absolute;
+  bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.bg-hill-a { left: -15%; width: 75%;  height: 220px; background: #c3eaaf; }
+.bg-hill-b { left: 45%;  width: 75%;  height: 190px; background: #b2e29f; }
+.bg-hill-c { left: 20%;  width: 100%; height: 150px; background: #98d68d; }
+.bg-hill-d { left: -20%; width: 140%; height: 105px; background: #7cc87a; }
+
+.bg-flower {
+  position: absolute;
+  transform-origin: 50% 100%;
+  animation: bg-sway 3.4s ease-in-out infinite alternate;
+}
+@keyframes bg-sway {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(6deg); }
+}
+
+/* ---------- Calm mode: freeze all background motion in place ---------- */
+.calm .bg-ambient { animation-play-state: paused; }
+
+/* ---------- Reduced motion: still scene ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bg-scene,
+  .bg-scene * { animation: none !important; }
+  .bg-sun-travel { left: auto; right: 6%; top: 24px; }
+  .bg-cloud { left: var(--left); }
+  .bg-bird { display: none; }
+}
