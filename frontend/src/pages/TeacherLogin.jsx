@@ -1,78 +1,111 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import TeacherAuthLayout from "./TeacherAuthLayout";
+import TeacherField from "./TeacherField";
 
 export default function TeacherLogin() {
-    const [pin, setPin] = useState("");
-    const [error, setError] = useState("");
-    const [lockSeconds, setLockSeconds] = useState(0);
-    const [loading, setLoading] = useState(false);
+  const [name, setName] = useState("");
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+  const [lockSeconds, setLockSeconds] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-    const {login} = useAuth();
-    const navigate = useNavigate();
-    const location = useLocation();
-    const redirectTo = location.state?.from?.pathname || "/teacher/dashboard";
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || "/teacher/dashboard";
+  const notice = location.state?.notice || "";
 
-    //countdown while locked 
-    useEffect(() => {
-        if (lockSeconds <= 0) return;
-        const t = setTimeout(() => setLockSeconds((s) => s-1), 1000);
-        return () => clearTimeout(t);
-    }, [lockSeconds]);
+  // Countdown while locked
+  useEffect(() => {
+    if (lockSeconds <= 0) return;
+    const t = setTimeout(() => setLockSeconds((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [lockSeconds]);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
 
-        if(!/^\d{4,6}$/.test(pin)) {
-            setError("PIN must be 4 to 6 digits.");
-            return;
-        }
+    if (!name.trim()) {
+      setError("Please enter your username.");
+      return;
+    }
+    if (!/^\d{4,6}$/.test(pin)) {
+      setError("PIN must be 4 to 6 digits.");
+      return;
+    }
 
-        setLoading(true);
-        try{
-            await login(pin);
-            navigate(redirectTo, { replace: true });
-        } catch (err) {
-            if (err.status === 423) {
-                setError(err.message); // like "Invalid PIN, 2 attempt(s) remaining."
-            }
-            setPin("");
-        }finally {
-            setLoading(false);
-        }
-    };
+    setLoading(true);
+    try {
+      await login(name.trim(), pin);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      if (err.status === 423) {
+        setLockSeconds(err.data?.remainingSeconds || 60);
+      } else {
+        setError(err.message);
+      }
+      setPin("");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const locked = lockSeconds > 0;
+  const locked = lockSeconds > 0;
 
-    return (
-        <div style = {{ maxWidth: 320, margin: "80px auto", textAlign: "center"}}>
-            <h2>Teacher Login</h2>
-            <form onSubmit ={handleSubmit}>
-                <input
-                    type="password"
-                    inputMode="numneric"
-                    maxLength={6}
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g,""))}
-                    placeholder="Enter PIN"
-                    autoFocus
-                    disabled={loading || locked}
-                />
-                <button type="submit" disabled={loading || locked || pin.length < 4}>
-                    {loading ? "Checking..." : "Login"}
-                </button>
-            </form>
+  return (
+    <TeacherAuthLayout title="Login">
+      <form onSubmit={handleSubmit}>
+        <TeacherField
+          icon="user"
+          type="text"
+          placeholder="Username"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="username"
+          disabled={loading || locked}
+          autoFocus
+        />
+        <TeacherField
+          icon="lock"
+          type="password"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder="PIN"
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+          autoComplete="current-password"
+          disabled={loading || locked}
+        />
 
-            {locked && (
-                <p role="alert" style={{ color: "crimson"}}>
-                    Too many wrong attempts. Try again in {lockSecond}s.
-                </p>
-            )}
-            {error && !locked && (
-                <p role="alert" style={{ color: "crimson" }}>{error}</p>
+        <Link className="tauth-link" to="/teacher/forgot-pin">
+          Forgot PIN?
+        </Link>
 
-            )}
-        </div>
-    );
+        {notice && <p className="tauth-notice">{notice}</p>}
+        {locked && (
+          <p className="tauth-error" role="alert">
+            Too many wrong attempts. Try again in {lockSeconds}s.
+          </p>
+        )}
+        {error && !locked && (
+          <p className="tauth-error" role="alert">{error}</p>
+        )}
+
+        <button
+          className="tauth-button"
+          type="submit"
+          disabled={loading || locked || !name.trim() || pin.length < 4}
+        >
+          {loading ? "Checking..." : "Login"}
+        </button>
+      </form>
+
+      <p className="tauth-foot">
+        New teacher? <Link to="/teacher/signup">Sign up</Link>
+      </p>
+    </TeacherAuthLayout>
+  );
 }

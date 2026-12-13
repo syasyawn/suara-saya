@@ -7,6 +7,8 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import TeacherLogin from './pages/TeacherLogin'
 import TeacherDashboard from './pages/TeacherDashboard'
+import TeacherSignup from './pages/TeacherSignup'
+import TeacherForgotPin from './pages/TeacherForgotPIN'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -18,6 +20,8 @@ createRoot(document.getElementById('root')).render(
 
           {/* TEACHER: login page + protected dashboard */}
           <Route path="/teacher/login" element={<TeacherLogin />} />
+          <Route path="/teacher/signup" element={<TeacherSignup />} />
+          <Route path="/teacher/forgot-pin" element={<TeacherForgotPin />} /> 
           <Route
             path="/teacher/dashboard"
             element={
