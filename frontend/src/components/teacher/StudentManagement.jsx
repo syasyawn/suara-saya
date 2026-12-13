@@ -2,18 +2,16 @@
 import { useState } from "react";
 import "./StudentManagement.css";
 
-function StudentManagement() {
-  const [students, setStudents] = useState([
-    { id: 1, name: "Ahmad", age: 8 },
-    { id: 2, name: "Aisyah", age: 7 },
-    { id: 3, name: "Daniel", age: 9 },
-  ]);
+function StudentManagement({ students, setStudents }) {
 
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
+
+  console.log("Received students:", students);
+  console.log("Received setStudents:", setStudents);
 
   const filteredStudents = students.filter((student) =>
     student.name.toLowerCase().includes(search.toLowerCase())

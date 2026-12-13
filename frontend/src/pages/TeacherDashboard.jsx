@@ -27,14 +27,14 @@ export default function TeacherDashboardPage() {
 
   return (
     <div>
-      <div style={{ padding: "10px 24px", textAlign: "right" }}>
-        <span style={{ marginRight: "16px" }}>{message}</span>
-        <button onClick={logout}>Logout</button>
-      </div>
+      {!import.meta.env.DEV && (
+        <div role="status">{message}</div>
+    )}
 
       <TeacherDashboard
         icons={icons}
         setIcons={setIcons}
+        logout={logout}
       />
     </div>
   );

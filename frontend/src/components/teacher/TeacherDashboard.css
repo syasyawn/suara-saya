@@ -201,3 +201,30 @@
     gap: 10px;
   }
 }
+
+.teacher-card-count {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 10px 0;
+  color: #333;
+}
+
+.teacher-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.teacher-logout-btn {
+  background-color: #ffffff;
+  color: #dc2626;
+  border: 1px solid #dc2626;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.teacher-logout-btn:hover {
+  background-color: #fee2e2;
+}

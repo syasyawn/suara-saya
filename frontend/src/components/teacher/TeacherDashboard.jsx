@@ -4,8 +4,14 @@ import "./TeacherDashboard.css";
 import StudentManagement from "./StudentManagement";
 import CustomiseBoard from "./CustomiseBoard";
 
-function TeacherDashboard({ icons, setIcons }) {
+function TeacherDashboard({ icons, setIcons, logout }) {
   const [activePage, setActivePage] = useState("Home");
+
+  const [students, setStudents] = useState([
+    { id: 1, name: "Ahmad", age: 8 },
+    { id: 2, name: "Aisyah", age: 7 },
+    { id: 3, name: "Daniel", age: 9 },
+  ]);
 
   const menuItems = [
     { name: "Home", icon: "🏠" },
@@ -20,12 +26,14 @@ function TeacherDashboard({ icons, setIcons }) {
       name: "Students",
       icon: "👥",
       description: "Manage student profiles",
+      count: `${students.length} students`,
       color: "green",
     },
     {
       name: "Customise Board",
       icon: "🖼️",
       description: "Edit categories, phrases and icons",
+      count: `${icons.length} picture icons`,
       color: "blue",
     },
     {
@@ -46,7 +54,16 @@ function TeacherDashboard({ icons, setIcons }) {
     <div className="teacher-dashboard">
       <header className="teacher-header">
         <h2>🎓 Teacher Dashboard</h2>
-        <div className="teacher-profile">👤 Teacher</div>
+        <div className="teacher-header-actions">
+          <div className="teacher-profile">👤 Teacher</div>
+
+          <button
+            className="teacher-logout-btn"
+            onClick={logout}
+          >
+            Logout
+          </button>
+        </div>
       </header>
 
       <div className="teacher-layout">
@@ -85,13 +102,23 @@ function TeacherDashboard({ icons, setIcons }) {
                       {card.icon}
                     </span>
                     <h3>{card.name}</h3>
+
+                    {card.count && (
+                      <div className="teacher-card-count">
+                        {card.count}
+                      </div>
+                    )}
+
                     <p>{card.description}</p>
                   </button>
                 ))}
               </div>
             </>
           ) : activePage === "Students" ? (
-            <StudentManagement />
+            <StudentManagement 
+              students={students}
+              setStudents={setStudents}
+            />
           ) : activePage === "Customise Board" ? (
             <CustomiseBoard 
               icons={icons}
