@@ -1,0 +1,132 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+.tauth-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  padding: 24px;
+  background: #fdf0d0;
+  font-family: "Poppins", system-ui, sans-serif;
+  z-index: 10;
+}
+
+/* green hill at the bottom */
+.tauth-page::after {
+  content: "";
+  position: fixed;
+  left: -10%;
+  right: -10%;
+  bottom: -32vh;
+  height: 55vh;
+  background: #14591d;
+  border-radius: 50% 50% 0 0;
+  z-index: 0;
+}
+
+.tauth-back {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #111;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  text-decoration: none;
+}
+
+.tauth-card {
+  position: relative;
+  z-index: 1;
+  margin: auto;
+  width: 100%;
+  max-width: 340px;
+  box-sizing: border-box;
+  padding: 28px 34px 30px;
+  background: #1b5e20;
+  color: #fff;
+  border-radius: 6px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.tauth-title {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tauth-field {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.tauth-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 42px 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: #4fa05a;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+.tauth-input::placeholder { color: rgba(255, 255, 255, 0.9); }
+.tauth-input:focus { outline: 2px solid #fff; }
+.tauth-input:disabled { opacity: 0.6; }
+
+.tauth-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  fill: #fff;
+  pointer-events: none;
+}
+
+.tauth-link {
+  display: inline-block;
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.tauth-button {
+  width: 100%;
+  height: 38px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #1b3d1f;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tauth-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.tauth-error,
+.tauth-notice {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+}
+.tauth-error { color: #ffc2c2; }
+.tauth-notice { color: #c9f7c5; }
+
+.tauth-foot {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.tauth-foot a { color: #fff; font-weight: 600; }

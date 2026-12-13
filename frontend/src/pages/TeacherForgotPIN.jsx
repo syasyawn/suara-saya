@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { postJson } from "../context/api";
+import TeacherAuthLayout from "./TeacherAuthLayout";
+import TeacherField from "./TeacherField";
+
+export default function TeacherForgotPin() {
+  const [name, setName] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const digitsOnly = (setter) => (e) => setter(e.target.value.replace(/\D/g, ""));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!name.trim()) {
+      setError("Please enter your username.");
+      return;
+    }
+    if (!inviteCode.trim()) {
+      setError("Please enter the school registration code.");
+      return;
+    }
+    if (!/^\d{4,6}$/.test(pin)) {
+      setError("New PIN must be 4 to 6 digits.");
+      return;
+    }
+    if (pin !== confirmPin) {
+      setError("The two PINs do not match.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await postJson("/api/auth/reset-pin", {
+        teacherName: name.trim(),
+        newPin: pin,
+        inviteCode: inviteCode.trim(),
+      });
+      navigate("/teacher/login", {
+        state: { notice: "PIN has been reset. Please log in." },
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <TeacherAuthLayout title="Reset PIN">
+      <form onSubmit={handleSubmit}>
+        <TeacherField
+          icon="user"
+          type="text"
+          placeholder="Username"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="username"
+          disabled={loading}
+          autoFocus
+        />
+        <TeacherField
+          icon="key"
+          type="password"
+          placeholder="School registration code"
+          value={inviteCode}
+          onChange={(e) => setInviteCode(e.target.value)}
+          autoComplete="off"
+          disabled={loading}
+        />
+        <TeacherField
+          icon="lock"
+          type="password"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder="New PIN"
+          value={pin}
+          onChange={digitsOnly(setPin)}
+          autoComplete="new-password"
+          disabled={loading}
+        />
+        <TeacherField
+          icon="lock"
+          type="password"
+          inputMode="numeric"
+          maxLength={6}
+          placeholder="Confirm new PIN"
+          value={confirmPin}
+          onChange={digitsOnly(setConfirmPin)}
+          autoComplete="new-password"
+          disabled={loading}
+        />
+
+        {error && <p className="tauth-error" role="alert">{error}</p>}
+
+        <button className="tauth-button" type="submit" disabled={loading}>
+          {loading ? "Saving..." : "Reset PIN"}
+        </button>
+      </form>
+
+      <p className="tauth-foot">
+        <Link to="/teacher/login">Back to login</Link>
+      </p>
+    </TeacherAuthLayout>
+  );
+}

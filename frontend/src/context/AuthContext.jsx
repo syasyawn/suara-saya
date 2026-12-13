@@ -1,4 +1,5 @@
 import {createContext, useContext, useState,useEffect, useCallback } from "react";
+import { postJson } from "./api";
 
 const AuthContext = createContext(null);
 const API = import.meta.env.VITE_API_URL;
@@ -34,33 +35,12 @@ export function AuthProvider({children}) {
         //eslint-disabke-next-line reac-hooks/exhaustive-deps
     }, []);
 
-    const login = async (teacherPin) => {
-        let res;
-        try{
-            res = await fetch('${API}/api/auth/verify-pin', {
-                method:  'POST',
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({teacherPin}),
-            });
-        } catch {
-            const err = new Error("Cannot reach the server. Please check your connection.");
-            err.offline = true;
-            throw err;
-        }
-
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.authenticated) {
-            const err = new Error(data.message || "Login Failed.");
-            err.status = res.status;
-            err.attemptsLeft = data.attemptsLeft;
-            err.remainingSeconds = data.remainingSeconds;
-            throw err;
-        }
-
-        localStorage.setItem(ROKEN_KEY, data.token);
-        setToken(data.token);
+    const login = async (teacherName, teacherPin) => {
+    const data = await postJson("/api/auth/verify-pin", { teacherName, teacherPin });
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setToken(data.token);
     };
-
+    
     //teacher API call
     const authFetch = useCallback(
         async (Path2D, options = {}) => {
