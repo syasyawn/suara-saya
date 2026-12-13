@@ -17,7 +17,6 @@ function TeacherDashboard({ icons, setIcons, logout }) {
     { name: "Home", icon: "🏠" },
     { name: "Students", icon: "👥" },
     { name: "Customise Board", icon: "🖼️" },
-    { name: "Settings", icon: "⚙️" },
     { name: "Reports", icon: "📊" },
   ];
 
@@ -37,12 +36,6 @@ function TeacherDashboard({ icons, setIcons, logout }) {
       color: "blue",
     },
     {
-      name: "Settings",
-      icon: "⚙️",
-      description: "Adjust accessibility preferences",
-      color: "purple",
-    },
-    {
       name: "Reports",
       icon: "📊",
       description: "View communication records",
@@ -54,6 +47,7 @@ function TeacherDashboard({ icons, setIcons, logout }) {
     <div className="teacher-dashboard">
       <header className="teacher-header">
         <h2>🎓 Teacher Dashboard</h2>
+
         <div className="teacher-header-actions">
           <div className="teacher-profile">👤 Teacher</div>
 

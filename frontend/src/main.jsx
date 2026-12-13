@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext'
+import { IconProvider } from "./context/IconContext";
 import ProtectedRoute from './components/ProtectedRoute'
 import TeacherLogin from './pages/TeacherLogin'
 import TeacherDashboard from './pages/TeacherDashboard'
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
+        <IconProvider>
         <Routes>
           {/* STUDENT: no login needed  */}
           <Route path="/" element={<App />} />
@@ -31,6 +33,7 @@ createRoot(document.getElementById('root')).render(
             }
           />
         </Routes>
+        </IconProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -5,15 +5,12 @@ import EmergencyButton from './components/EmergencyButton'
 import PictureCard from './components/PictureCard'
 import CategoryPage from './components/CategoryPage'
 import { useState, useEffect } from 'react'
-
-import {
-  categories,
-  initialIcons,
-} from './data/communicationData'
+import { useIcons } from "./context/IconContext";
+import { categories } from "./data/communicationData";
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState(null)
-  const [icons, setIcons] = useState(initialIcons)
+  const { icons, setIcons } = useIcons()
 
   const [calm, setCalm] = useState(() => {
     try { return localStorage.getItem('calm') === '1' } catch { return false }
