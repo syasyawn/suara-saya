@@ -12,6 +12,12 @@ const router = express.Router();
 
 // POST /api/auth/seed-teacher -> creates a new teacher account or updates an existing one in PostgreSQL
 router.post('/seed-teacher', async (req, res) => {
+  // Only allow setup if the correct key from .env is provided
+  const setupKey = process.env.SETUP_KEY;
+  if (!setupKey || req.headers['x-setup-key'] !== setupKey) {
+    return res.status(403).json({ message: 'Forbidden.' });
+  }
+  
   try {
     const { teacherName = 'Teacher Admin', teacherPin } = req.body;
     const teacher = await createOrUpdateTeacher(teacherName, String(teacherPin || ''));
