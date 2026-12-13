@@ -5,7 +5,6 @@ import EmergencyButton from './components/EmergencyButton'
 import PictureCard from './components/PictureCard'
 import CategoryPage from './components/CategoryPage'
 import { useState, useEffect } from 'react'
-import TeacherDashboard from './components/teacher/TeacherDashboard'
 
 import {
   categories,
@@ -31,14 +30,6 @@ function App() {
     ])
   )
 
-  if (window.location.pathname === '/teacher-preview') {
-    return (
-      <TeacherDashboard 
-        icons={icons}
-        setIcons={setIcons}
-      />
-    )
-  }
   return (
     <div className={calm ? 'app calm' : 'app'}>
       <Background calm={calm} />
