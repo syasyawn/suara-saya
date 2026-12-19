@@ -10,9 +10,6 @@ function StudentManagement({ students, setStudents }) {
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
 
-  console.log("Received students:", students);
-  console.log("Received setStudents:", setStudents);
-
   const filteredStudents = students.filter((student) =>
     student.name.toLowerCase().includes(search.toLowerCase())
   );
