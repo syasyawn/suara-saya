@@ -17,6 +17,7 @@ app.get('/api/health', (req, res) => {
 
 // Teacher authentication routes
 app.use('/api/auth', authRoutes);
+app.use('/api/activities', require('./routes/activityRoutes'));
 
 // Sample protected teacher route
 app.get('/api/teacher/dashboard-data', requireTeacherAuth, (req, res) => {

@@ -1,8 +1,10 @@
 import './App.css'
 import Background from './components/Background'
-import BackButton from './components/BackButton'
+import { Link } from 'react-router-dom'
 import EmergencyButton from './components/EmergencyButton'
-import PictureCard from './components/PictureCard'
+import { useAuth } from './context/AuthContext'
+import { recordSelection } from './services/activityService'
+import { speak } from './services/cacheService'
 import CategoryPage from './components/CategoryPage'
 import { useState, useEffect } from 'react'
 import { useIcons } from "./context/IconContext";
@@ -10,14 +12,25 @@ import { categories } from "./data/communicationData";
 
 function App() {
   const [selectedCategory, setSelectedCategory] = useState(null)
-  const { icons, setIcons } = useIcons()
+  const { icons } = useIcons()
+  const { practice, account, logout } = useAuth()
+  const [audioIssue, setAudioIssue] = useState('')
+  const [saveIssue, setSaveIssue] = useState(false)
+  useEffect(() => {
+    if (account) logout()
+  }, [account,logout])
+  function handleSelection(item) {
+    setAudioIssue('')
+    speak(item.phrase, () => setAudioIssue(item.phrase + ' · Sound unavailable'))
+    recordSelection(practice,item).catch(() => setSaveIssue(true))
+  }
 
   const [calm, setCalm] = useState(() => {
     try { return localStorage.getItem('calm') === '1' } catch { return false }
   })
 
   useEffect(() => {
-    try { localStorage.setItem('calm', calm ? '1' : '0') } catch {}
+    try { localStorage.setItem('calm', calm ? '1' : '0') } catch { /* optional preference */ }
   }, [calm])
 
   const categoryItems = Object.fromEntries(
@@ -31,6 +44,9 @@ function App() {
     <div className={calm ? 'app calm' : 'app'}>
       <Background calm={calm} />
 
+      <nav className="board-bar">
+      <span>{practice ? practice.student.name + ' · Practice' : 'Class board'}</span>
+      <Link to="/teacher/login">{practice ? 'End practice · PIN' : 'Teacher'}</Link>
       <button
         className="calm-toggle"
         onClick={() => setCalm((c) => !c)}
@@ -39,9 +55,13 @@ function App() {
       >
         {calm ? '▶ Motion' : '⏸ Calm'}
       </button>
+      </nav>
+      {audioIssue && <div className="board-notice" role="alert">{audioIssue}</div>}
+      {saveIssue && <div className="board-notice" role="alert">Cannot save activity. Please tell your teacher.</div>}
 
       {selectedCategory ? (
         <CategoryPage
+          onSelect={handleSelection}
           title={selectedCategory}
           items={categoryItems[selectedCategory]}
           onBack={() => setSelectedCategory(null)}
@@ -66,7 +86,7 @@ function App() {
             ))}
           </section>
 
-          <EmergencyButton />
+          <EmergencyButton onSelect={handleSelection} />
         </main>
       )}
     </div>

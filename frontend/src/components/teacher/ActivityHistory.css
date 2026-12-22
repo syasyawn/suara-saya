@@ -1,0 +1,28 @@
+.history {max-width:1200px;margin:auto}
+.history header,.history .filter-row,.teacher-header-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.history header {justify-content:space-between}
+.history header p {margin:0}
+.history button {padding:13px 18px;background:#4154ac;border:0;color:white;border-radius:11px;cursor:pointer;font-size:15px;font-weight:600}
+.history .sync-info {margin:15px 0 22px;color:#346056;font-size:14px}
+.history .filter-row {align-items:end}
+.history label {flex:1;min-width:135px;font-size:14px;font-weight:bold}
+.history select,.history input {margin-top:7px;padding:10px 8px;width:100%;height:44px;font:inherit;font-weight:400;border:1px solid #ced6eb;border-radius:10px;background:white;color:#25345c}
+.history .metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.history .metrics>div {padding:18px;border-radius:17px;background:#d9ebff;font-weight:600;font-size:15px}
+.history .metrics strong {display:block;font-size:32px;margin-top:8px}
+.history .metrics>div:nth-child(2) {background:#dcf2e5}
+.history .metrics>div:nth-child(3) {background:#eae4fb}
+.history .metrics>div:nth-child(4) {background:#ffedcf}
+.history article {background:white;border:1px solid #e7ebf5;border-radius:18px;padding:22px;margin-bottom:16px}
+.history h2 {font-size:19px;margin:0 0 16px}
+.history .frequency {display:grid;grid-template-columns:minmax(110px,1fr) 2fr 40px;align-items:center;gap:18px;margin:12px 0;overflow-wrap:anywhere}
+.history .frequency>div,.history .frequency>div>div {height:12px;border-radius:12px;background:#eff2fa}
+.history .frequency>div>div {background:#6579cc}
+.history .log-scroll {overflow:auto}
+.history table {width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+.history td,.history th {padding:14px 10px;border-bottom:1px solid #edf0f8;min-width:100px;overflow-wrap:anywhere}
+.history th {background:#f4f6fc;font-size:14px}
+.history .pending,.history .synced {padding:5px 10px;border-radius:10px;font-size:13px;font-weight:bold;background:#fff1d4;color:#885000}
+.history .synced {color:#166044;background:#dcf5eb}
+@media(max-width:1050px){.history .metrics {grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.teacher-sidebar {display:grid;grid-template-columns:1fr 1fr}.history article{padding:14px}.teacher-header{padding:15px}.teacher-header-actions{gap:6px}.teacher-profile{padding:8px}.teacher-content{padding:14px}.student-page-header{flex-wrap:wrap}.student-table td,.student-table th{padding:9px}.student-table td button{margin:4px 0}}

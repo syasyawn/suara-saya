@@ -2,7 +2,7 @@
 import { useState } from "react";
 import "./StudentManagement.css";
 
-function StudentManagement({ students, setStudents }) {
+function StudentManagement({ students, setStudents, onStart }) {
 
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -10,8 +10,6 @@ function StudentManagement({ students, setStudents }) {
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
 
-  console.log("Received students:", students);
-  console.log("Received setStudents:", setStudents);
 
   const filteredStudents = students.filter((student) =>
     student.name.toLowerCase().includes(search.toLowerCase())
@@ -50,7 +48,7 @@ function StudentManagement({ students, setStudents }) {
       setStudents((previous) => [
         ...previous,
         {
-          id: Date.now(),
+          id: crypto.randomUUID(),
           name: name.trim(),
           age: Number(age),
         },
@@ -73,7 +71,7 @@ function StudentManagement({ students, setStudents }) {
       <div className="student-page-header">
         <div>
           <h1>Student Management</h1>
-          <p>Manage student profiles.</p>
+          <p>Choose a student to record individual practice. Signing back in ends the session.</p>
         </div>
 
         <button
@@ -109,6 +107,8 @@ function StudentManagement({ students, setStudents }) {
                 <td>👤 {student.name}</td>
                 <td>{student.age} years old</td>
                 <td>
+                  <button
+                    className="student-add-btn" onClick={() => onStart(student)}>Start practice</button>
                   <button
                     className="student-edit-btn"
                     onClick={() => openEditForm(student)}
@@ -158,7 +158,7 @@ function StudentManagement({ students, setStudents }) {
               <input
                 id="student-name"
                 type="text"
-                placeholder="Enter student name"
+                maxLength={80} placeholder="Enter student name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 required

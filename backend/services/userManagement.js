@@ -1,7 +1,5 @@
 const bcrypt = require('bcrypt');
-const { Pool } = require('pg');
-
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pool = require('../db');
 
 const SALT_ROUNDS = 10;
 const MAX_PIN_ATTEMPTS = Number(process.env.MAX_PIN_ATTEMPTS || 3);
@@ -73,7 +71,7 @@ async function verifyTeacherPin(teacherName, plainPin) {
   const pin = String(plainPin || '');
 
   const result = await pool.query(
-    `SELECT teacher_id, teacher_name, pin_hash, failed_attempts, locked_until
+    `SELECT teacher_id, teacher_name, history_key, pin_hash, failed_attempts, locked_until
      FROM teachers
      WHERE lower(teacher_name) = lower($1)
      LIMIT 1`,
@@ -140,7 +138,7 @@ async function verifyTeacherPin(teacherName, plainPin) {
   return {
     ok: true,
     status: 200,
-    teacher: { teacherId: teacher.teacher_id, teacherName: teacher.teacher_name },
+    teacher: { teacherId: teacher.teacher_id, owner: teacher.history_key, teacherName: teacher.teacher_name },
   };
 }
 

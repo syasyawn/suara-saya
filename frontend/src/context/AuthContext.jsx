@@ -1,66 +1,61 @@
-import {createContext, useContext, useState,useEffect, useCallback } from "react";
-import { postJson } from "./api";
+import {createContext, useContext, useEffect, useState, useCallback} from 'react'
+import {API,postJson} from './api'
+import {watchQueue} from '../services/syncService'
 
-const AuthContext = createContext(null);
-const API = import.meta.env.VITE_API_URL;
-const TOKEN_KEY = "teacherToken";
-
-export function AuthProvider({children}) {
-    const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-    const [checking, setChecking] = useState(() => !!localStorage.getItem(TOKEN_KEY));
-
-    const logout = useCallback(() => {
-        localStorage.removeItem(TOKEN_KEY);
-        setToken(null);
-    }, []);
-
-    // confirm the saved token still valid on the first load
-    useEffect(() => {
-        if(!token) {
-            setChecking(false);
-            return;
-        }
-        (async () => {
-            try {
-                const res = await fetch('${API}/api/auth/session', {
-                    headers: {Authorization: 'Bearer ${token'},
-                });
-                if (res.status === 401) logout();
-            } catch {
-                // offline: keep the token, the server check it on real requests
-            } finally {
-                setChecking(false);
-            }
-        }) ();
-        //eslint-disabke-next-line reac-hooks/exhaustive-deps
-    }, []);
-
-    const login = async (teacherName, teacherPin) => {
-    const data = await postJson("/api/auth/verify-pin", { teacherName, teacherPin });
-    localStorage.setItem(TOKEN_KEY, data.token);
-    setToken(data.token);
-    };
-    
-    //teacher API call
-    const authFetch = useCallback(
-        async (Path2D, options = {}) => {
-            const res = await fetch('${API}${path}', {
-                ...options,
-                headers: {...options.headers, Authorization: 'Bearer ${token}' },
-            });
-            if (res.status === 401) logout();
-            return res;
-        },
-        [token, logout]
-    );
-
-    return (
-        <AuthContext.Provider
-        value = {{ token, checking, isAuthenticated: !!token, login, logout, authFetch}}
-        >
-            {children}
-        </AuthContext.Provider>
-    );
+const AuthContext = createContext(null)
+const key = 'suara.practice.v1'
+function restore() {
+  try { return JSON.parse(sessionStorage.getItem(key)) }
+  catch { return null }
 }
 
-export const useAuth = () => useContext(AuthContext);
+export function AuthProvider({children}) {
+  // The teacher token stays in memory. A board tab only retains a write-only credential.
+  const [account,setAccount] = useState(null)
+  const [practice,setPractice] = useState(restore)
+  const [syncStatus,setSyncStatus] = useState('')
+  const owner = account?.teacher.owner ?? practice?.owner
+  const uploadToken = account?.uploadToken ?? practice?.uploadToken
+  useEffect(() => {
+    if (owner) return watchQueue(owner,uploadToken,setSyncStatus)
+  },[owner,uploadToken])
+  useEffect(() => {
+    if (!account) return
+    const timer = setTimeout(() => setAccount(null), 2 * 60 * 60 * 1000)
+    return () => clearTimeout(timer)
+  },[account])
+  const logout = useCallback(() => {
+    sessionStorage.removeItem(key)
+    setAccount(null)
+    setPractice(null)
+    setSyncStatus('')
+  },[])
+  const token = account?.token
+  const authFetch = useCallback(async (path, options = {}) => {
+    const response = await fetch(API + path, {
+      ...options,
+      headers: {...options.headers, Authorization: 'Bearer ' + token}
+    })
+    if (response.status === 401) setAccount(current => current?.token === token ? null : current)
+    return response
+  },[token])
+  async function login(teacherName,teacherPin) {
+    const data = await postJson('/api/auth/verify-pin',{teacherName,teacherPin})
+    if (!data.teacher?.owner || !data.uploadToken || !data.token) throw Error('Check the backend version.')
+    logout()
+    setAccount(data)
+  }
+  function startPractice(student) {
+    const current = {student:{id:student.id,name:student.name}, sessionId:crypto.randomUUID(),
+      owner:account.teacher.owner, uploadToken:account.uploadToken}
+    sessionStorage.setItem(key,JSON.stringify(current))
+    setPractice(current)
+    setAccount(null)
+  }
+  return <AuthContext.Provider value={{token, authFetch, isAuthenticated:!!token, checking:false, account,login,logout,startPractice,practice,syncStatus}}>
+    {children}
+  </AuthContext.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAuth = () => useContext(AuthContext)

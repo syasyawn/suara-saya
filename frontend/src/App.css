@@ -216,3 +216,27 @@
   position: relative;
   z-index: 1;
 }
+
+.board-bar, .board-notice {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  color: #25345c;
+}
+.board-bar a, .board-bar button {
+  background: white;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 14px;
+  font: inherit;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.board-notice { background: #fff2ce; }

@@ -2,7 +2,7 @@ import BackButton from './BackButton'
 import EmergencyButton from './EmergencyButton'
 import PictureCard from './PictureCard'
 
-function CategoryPage({ title, items, onBack }) {
+function CategoryPage({ title, items, onBack, onSelect }) {
     return (
   <main className="home-page category-page">
     <BackButton onClick={onBack} />
@@ -12,14 +12,15 @@ function CategoryPage({ title, items, onBack }) {
     <section className="picture-grid">
       {items.map((item) => (
         <PictureCard
-          key={item.phrase}
+          key={item.id}
+          onClick={() => onSelect(item)}
           image={item.image}
           phrase={item.phrase}
         />
       ))}
     </section>
 
-    <EmergencyButton />
+    <EmergencyButton onSelect={onSelect} />
   </main>
     )
 }

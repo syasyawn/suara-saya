@@ -1,3 +1,4 @@
+import {prepareAudio} from '../../services/cacheService'
 
 import { useState } from "react";
 import "./CustomiseBoard.css";
@@ -129,12 +130,13 @@ function CustomiseBoard({ icons, setIcons }) {
       setIcons((previous) => [
         ...previous,
         {
-          id: Date.now(),
+          id: crypto.randomUUID(),
           ...iconData,
         },
       ]);
     }
 
+    prepareAudio(iconData.phrase).catch(() => {})
     setSelectedCategory(category);
     setShowForm(false);
   }
@@ -312,7 +314,7 @@ function CustomiseBoard({ icons, setIcons }) {
               <textarea
                 id="icon-phrase"
                 placeholder="Example: I want water."
-                value={phrase}
+                maxLength={300} value={phrase}
                 onChange={(event) =>
                   setPhrase(event.target.value)
                 }

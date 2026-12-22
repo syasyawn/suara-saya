@@ -13,11 +13,12 @@ function sign(encoded) {
 }
 
 /** Creates a signed base64url token containing teacher metadata and expiration */
-function createTeacherToken(teacher) {
+function createTeacherToken(teacher, role = 'teacher') {
   const payload = {
     teacherId: teacher.teacherId,
     teacherName: teacher.teacherName,
-    role: 'teacher',
+    role,
+    owner: teacher.owner,
     exp: Date.now() + TOKEN_TTL_SECONDS * 1000,
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
@@ -44,12 +45,12 @@ function verifyTeacherToken(token) {
 }
 
 /** Blocks requests without a valid teacher token; attaches teacher to req.teacher */
-function requireTeacherAuth(req, res, next) {
+function requireSession(req, res, next) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const session = verifyTeacherToken(token);
 
-  if (!session) {
+  if (!session?.owner || !['teacher', 'upload'].includes(session.role)) {
     return res.status(401).json({
       authenticated: false,
       message: 'Invalid or expired session token. Please log in again.',
@@ -60,4 +61,10 @@ function requireTeacherAuth(req, res, next) {
   return next();
 }
 
-module.exports = { createTeacherToken, verifyTeacherToken, requireTeacherAuth };
+function requireTeacherAuth(req, res, next) {
+  return requireSession(req, res, () => {
+    if (req.teacher.role !== 'teacher') return res.sendStatus(403);
+    next();
+  });
+}
+module.exports = { createTeacherToken, verifyTeacherToken, requireTeacherAuth, requireSession };

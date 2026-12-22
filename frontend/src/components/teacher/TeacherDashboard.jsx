@@ -1,4 +1,8 @@
 
+import {useNavigate} from 'react-router-dom'
+import {useStoredState} from '../../services/useStoredState'
+import {useAuth} from '../../context/AuthContext'
+import ActivityHistory from './ActivityHistory'
 import { useState } from "react";
 import "./TeacherDashboard.css";
 import StudentManagement from "./StudentManagement";
@@ -7,12 +11,21 @@ import CustomiseBoard from "./CustomiseBoard";
 function TeacherDashboard({ icons, setIcons, logout }) {
   const [activePage, setActivePage] = useState("Home");
 
-  const [students, setStudents] = useState([
+  const {account,startPractice} = useAuth()
+  const navigate = useNavigate()
+  const [students,setStudents,ready,error] = useStoredState('roster:' + account.teacher.owner, [
     { id: 1, name: "Ahmad", age: 8 },
     { id: 2, name: "Aisyah", age: 7 },
     { id: 3, name: "Daniel", age: 9 },
+    { id: 4, name: "Sara", age: 7 },
   ]);
 
+  function board(student) {
+    if (student) startPractice(student)
+    // Opening the class board signs out through App on mount.
+    navigate('/',{replace:true})
+  }
+  if (!ready) return <p>Opening dashboard…</p>
   const menuItems = [
     { name: "Home", icon: "🏠" },
     { name: "Students", icon: "👥" },
@@ -49,8 +62,9 @@ function TeacherDashboard({ icons, setIcons, logout }) {
         <h2>🎓 Teacher Dashboard</h2>
 
         <div className="teacher-header-actions">
-          <div className="teacher-profile">👤 Teacher</div>
+          <div className="teacher-profile">👤 {account.teacher.teacherName}</div>
 
+          <button className="student-add-btn" onClick={() => board()}>Class board</button>
           <button
             className="teacher-logout-btn"
             onClick={logout}
@@ -77,6 +91,7 @@ function TeacherDashboard({ icons, setIcons, logout }) {
         </aside>
 
         <main className="teacher-content">
+          {error && <p role="alert">Changes cannot be saved on this device.</p>}
           {activePage === "Home" ? (
             <>
               <h1>Welcome, Teacher!</h1>
@@ -112,6 +127,7 @@ function TeacherDashboard({ icons, setIcons, logout }) {
             <StudentManagement 
               students={students}
               setStudents={setStudents}
+              onStart={board}
             />
           ) : activePage === "Customise Board" ? (
             <CustomiseBoard 
@@ -119,10 +135,7 @@ function TeacherDashboard({ icons, setIcons, logout }) {
               setIcons={setIcons}
             />
           ) : (
-            <>
-              <h1>{activePage}</h1>
-              <p>This page is under development.</p>
-            </>
+            <ActivityHistory students={students} />
           )}
         </main>
       </div>

@@ -1,7 +1,7 @@
-function PictureCard({ image, phrase }) {
+function PictureCard({ image, phrase, onClick }) {
     return (
-        <button className="picture-card">
-            <img src={image} alt={phrase} />
+        <button className="picture-card" onClick={onClick}>
+            <img src={image} alt="" />
             <span>{phrase}</span>
         </button>
     )

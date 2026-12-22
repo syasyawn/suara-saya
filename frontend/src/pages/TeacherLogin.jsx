@@ -11,7 +11,7 @@ export default function TeacherLogin() {
   const [lockSeconds, setLockSeconds] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { login, practice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from?.pathname || "/teacher/dashboard";
@@ -57,6 +57,7 @@ export default function TeacherLogin() {
 
   return (
     <TeacherAuthLayout title="Login">
+      {practice && <p>Sign in to end {practice.student.name}’s practice. Use the back arrow to resume.</p>}
       <form onSubmit={handleSubmit}>
         <TeacherField
           icon="user"

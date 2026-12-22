@@ -1,11 +1,11 @@
 const express = require('express');
 const crypto = require('crypto');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const {
   registerTeacher, 
-  resitTeacherPin,
+  resetTeacherPin,
   verifyTeacherPin,
-} = require('.../services/userManagement');
+} = require('../services/userManagement');
 const{
   createTeacherToken,
   requireTeacherAuth,
@@ -83,6 +83,7 @@ router.post('/verify-pin', async (req, res) => {
     return res.status(200).json({
       authenticated: true,
       token,
+      uploadToken: createTeacherToken(result.teacher, 'upload'),
       teacher: result.teacher,
     });
   } catch (err) {
