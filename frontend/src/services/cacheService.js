@@ -46,6 +46,8 @@ export async function speak(phrase, warn) {
     if (!window.speechSynthesis) return warn()
     const message = new SpeechSynthesisUtterance(phrase)
     message.lang = 'en-US'
+    message.rate = 0.92
+    message.pitch = 1.05
     message.onerror = () => { if (ticket === sequence) warn() }
     window.speechSynthesis.speak(message)
   }

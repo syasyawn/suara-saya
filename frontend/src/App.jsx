@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import EmergencyButton from './components/EmergencyButton'
 import { useAuth } from './context/AuthContext'
 import { recordSelection } from './services/activityService'
+import { playTapChime, playEmergencySiren } from './services/speechPlayer'
 import { speak } from './services/cacheService'
 import CategoryPage from './components/CategoryPage'
 import { useState, useEffect } from 'react'
@@ -19,9 +20,19 @@ function App() {
   useEffect(() => {
     if (account) logout()
   }, [account,logout])
-  function handleSelection(item) {
+  function playPhrase(item) {
     setAudioIssue('')
     speak(item.phrase, () => setAudioIssue(item.phrase + ' · Sound unavailable'))
+  }
+  function handleSelection(item) {
+    // An optional tone must never prevent speech or recording.
+    if (!calm) {
+      try {
+        if (item.id === 'quick-help') playEmergencySiren()
+        else playTapChime()
+      } catch { /* Some devices disable Web Audio. */ }
+    }
+    playPhrase(item)
     recordSelection(practice,item).catch(() => setSaveIssue(true))
   }
 
@@ -51,7 +62,7 @@ function App() {
         className="calm-toggle"
         onClick={() => setCalm((c) => !c)}
         aria-pressed={calm}
-        aria-label="Toggle background motion"
+        aria-label="Toggle calm mode"
       >
         {calm ? '▶ Motion' : '⏸ Calm'}
       </button>
@@ -62,6 +73,7 @@ function App() {
       {selectedCategory ? (
         <CategoryPage
           onSelect={handleSelection}
+          onRepeat={playPhrase}
           title={selectedCategory}
           items={categoryItems[selectedCategory]}
           onBack={() => setSelectedCategory(null)}

@@ -48,10 +48,7 @@ function useRainbow(enabled) {
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!enabled || reduced) {
-      setShow(false)
-      return undefined
-    }
+    if (!enabled || reduced) return undefined
 
     let waitTimer
     let showTimer
@@ -74,7 +71,7 @@ function useRainbow(enabled) {
     }
   }, [enabled])
 
-  return show
+  return enabled && show
 }
 
 /* ---------- Pieces ---------- */

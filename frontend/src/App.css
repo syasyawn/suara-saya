@@ -240,3 +240,46 @@
   cursor: pointer;
 }
 .board-notice { background: #fff2ce; }
+
+.category-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  gap: 14px;
+}
+.category-top-row .back-button { flex: none; min-height: 48px; }
+.spoken-banner-pill, .emergency-dialog button {
+  background: #194665;
+  color: white;
+  font: bold 17px Arial, sans-serif;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 20px;
+  min-height: 48px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.selected-picture { outline: 5px solid #1c739c; background: #f0fbff; }
+.emergency-dialog {
+  border: none;
+  border-radius: 24px;
+  color: #223954;
+  text-align: center;
+  width: min(415px, 92vw);
+  padding: 26px;
+  font-size: 20px;
+}
+.emergency-dialog h2 { color: #b22b21; margin: 0; font-size: 36px; }
+.emergency-dialog::backdrop { background: rgb(19 40 63 / 52%); }
+.picture-card, .category-card { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .home-page { padding: 12px 12px 35px; }
+  .category-grid, .picture-grid { gap: 10px; padding: 0; }
+  .category-card, .picture-card { padding: 10px; }
+  .category-card img, .picture-card img { height: 105px; }
+  .category-card span, .picture-card span { font-size: 17px; }
+  .category-page h1, .page-header h1 { font-size: 34px; margin: 12px 0 18px; }
+  .emergency-button { padding: 16px 22px; }
+  .spoken-banner-pill { font-size: 15px; padding: 8px 12px; }
+}

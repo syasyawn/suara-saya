@@ -1,6 +1,6 @@
-function PictureCard({ image, phrase, onClick }) {
+function PictureCard({ image, phrase, onClick, active }) {
     return (
-        <button className="picture-card" onClick={onClick}>
+        <button type="button" className={active ? "picture-card selected-picture" : "picture-card"} onClick={onClick}>
             <img src={image} alt="" />
             <span>{phrase}</span>
         </button>

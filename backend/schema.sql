@@ -8,7 +8,48 @@ CREATE TABLE IF NOT EXISTS teachers (
 
 CREATE UNIQUE INDEX IF NOT EXISTS teachers_name_unique
   ON teachers (lower(teacher_name));
--- Keep tablet histories separate even across fresh installations of the server.
+
+CREATE TABLE IF NOT EXISTS students (
+  id              SERIAL PRIMARY KEY,
+  name            VARCHAR(120) NOT NULL,
+  age             INT NOT NULL DEFAULT 7,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS picture_icons (
+  id              VARCHAR(100) PRIMARY KEY,
+  name            VARCHAR(140) NOT NULL,
+  category        VARCHAR(100) NOT NULL,
+  phrase          TEXT NOT NULL,
+  image           TEXT,
+  emoji           VARCHAR(16) DEFAULT '',
+  is_custom       BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS activity_history (
+  id              VARCHAR(100) PRIMARY KEY,
+  child_id        INT,
+  child_name      VARCHAR(120) NOT NULL,
+  icon_id         VARCHAR(100),
+  phrase          TEXT NOT NULL,
+  category_name   VARCHAR(100) NOT NULL,
+  is_emergency    BOOLEAN NOT NULL DEFAULT FALSE,
+  selected_at     TIMESTAMPTZ NOT NULL,
+  sync_status     VARCHAR(32) NOT NULL DEFAULT 'synced'
+);
+
+CREATE TABLE IF NOT EXISTS emergency_alerts (
+  id              VARCHAR(100) PRIMARY KEY,
+  child_id        INT,
+  child_name      VARCHAR(120) NOT NULL,
+  message         TEXT NOT NULL,
+  triggered_at    TIMESTAMPTZ NOT NULL,
+  acknowledged    BOOLEAN NOT NULL DEFAULT FALSE,
+  acknowledged_at TIMESTAMPTZ
+);
+
+-- New selections use one teacher-scoped log. Leave earlier tables and data intact.
 ALTER TABLE teachers ADD COLUMN IF NOT EXISTS history_key UUID NOT NULL DEFAULT gen_random_uuid();
 CREATE UNIQUE INDEX IF NOT EXISTS teachers_history_key ON teachers(history_key);
 
