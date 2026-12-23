@@ -1,4 +1,6 @@
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { useAuth } from './AuthContext'
+import { removedIcons } from '../services/activityService'
 import { useStoredState } from '../services/useStoredState'
 import { restoreBoard, sharedIcons, mergeBoard } from '../services/localCache'
 import { initialIcons } from '../data/communicationData'
@@ -9,6 +11,27 @@ function asBoard(data) {
 }
 
 export function IconProvider({ children }) {
+  const {account,practice} = useAuth()
+  const owner = account?.teacher.owner || practice?.owner || sessionStorage.getItem('suara.class.owner')
+  const [hidden,setHidden] = useState(null)
+  useEffect(() => {
+    if (!owner) return
+    let active = true
+    function update({detail}) {
+      if (detail.owner === owner) {
+        active = false
+        setHidden(detail)
+      }
+    }
+    window.addEventListener('board-removals',update)
+    removedIcons(owner).then(icons => {
+      if (active) setHidden({owner,icons})
+    }).catch(() => {})
+    return () => {
+      active = false
+      window.removeEventListener('board-removals',update)
+    }
+  },[owner])
   const [data, setBoard, ready, error] = useStoredState('device-board', initialIcons, restoreBoard)
   useEffect(() => {
     if (!ready) return
@@ -34,8 +57,11 @@ export function IconProvider({ children }) {
     })
   }
   if (!ready) return <p>Opening board…</p>
+  const all = asBoard(data).icons
+  const icons = hidden && hidden.owner === owner && hidden.icons.size
+    ? all.filter(icon => !hidden.icons.has(String(icon.id))) : all
   return (
-    <IconContext.Provider value={{ icons:asBoard(data).icons, setIcons }}>
+    <IconContext.Provider value={{ icons, setIcons }}>
       {error && <p role="alert">Board changes cannot be saved on this device.</p>}
       {children}
     </IconContext.Provider>

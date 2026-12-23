@@ -1,7 +1,8 @@
 .history {max-width:1200px;margin:auto}
 .history header,.history .filter-row,.teacher-header-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .history header {justify-content:space-between}
-.history header p {margin:0}
+.history header h1 {margin:0}
+.history header {margin-bottom:22px}
 .history button {padding:13px 18px;background:#4154ac;border:0;color:white;border-radius:11px;cursor:pointer;font-size:15px;font-weight:600}
 .history .sync-info {margin:15px 0 22px;color:#346056;font-size:14px}
 .history .filter-row {align-items:end}

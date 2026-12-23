@@ -1,3 +1,4 @@
+const pool = require('../db');
 const crypto = require('crypto');
 
 // Secret used to sign session tokens (must be set in backend/.env)
@@ -18,6 +19,7 @@ function createTeacherToken(teacher, role = 'teacher') {
     teacherId: teacher.teacherId,
     teacherName: teacher.teacherName,
     role,
+    version: teacher.version ?? 0,
     owner: teacher.owner,
     exp: Date.now() + TOKEN_TTL_SECONDS * 1000,
   };
@@ -45,7 +47,7 @@ function verifyTeacherToken(token) {
 }
 
 /** Blocks requests without a valid teacher token; attaches teacher to req.teacher */
-function requireSession(req, res, next) {
+async function requireSession(req, res, next) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   const session = verifyTeacherToken(token);
@@ -57,6 +59,16 @@ function requireSession(req, res, next) {
     });
   }
 
+  // A PIN reset expires teacher and upload tokens without changing history ownership.
+  try {
+    const valid = await pool.query(
+      'SELECT 1 FROM teachers WHERE teacher_id=$1 AND session_version=$2 AND history_key=$3',
+      [session.teacherId, session.version ?? 0, session.owner]
+    );
+    if (!valid.rowCount) return res.status(401).json({message:'Sign in again to continue.'});
+  } catch {
+    return res.status(503).json({message:'Cannot check your session right now.'});
+  }
   req.teacher = session;
   return next();
 }

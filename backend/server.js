@@ -17,7 +17,9 @@ app.get('/api/health', (req, res) => {
 
 // Teacher authentication routes
 app.use('/api/auth', authRoutes);
+app.use('/api/speech', require('./routes/friendlySpeech'));
 app.use('/api/activities', require('./routes/activityRoutes'));
+app.use('/api/students', require('./routes/studentRoutes'));
 
 // Only shared board content is public. Student and activity data stay separate.
 app.get('/api/icons', async (req, res) => {
@@ -41,6 +43,9 @@ if (localBoard) {
   const path = require('node:path');
   const dist = path.resolve(__dirname, '../frontend/dist');
   app.use('/api', (req, res) => res.sendStatus(404));
+  app.get('/sw.js', (req, res) => {
+    res.set('Cache-Control', 'no-cache').sendFile(path.join(dist, 'sw.js'));
+  });
   app.use(express.static(dist, { index: 'index.html', maxAge: 0 }));
   app.get('/{*path}', (req, res) => {
     if (!req.accepts('html')) return res.sendStatus(404);
@@ -48,6 +53,19 @@ if (localBoard) {
   });
 }
 
-app.listen(PORT, localBoard ? '127.0.0.1' : undefined, () => {
-  console.log(`Suara Saya backend running on http://${localBoard ? '127.0.0.1' : 'localhost'}:${PORT}`);
+const host = localBoard ? '127.0.0.1' : undefined;
+const server = app.listen(PORT, host);
+server.once('error', error => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use. This copy of Suara Saya did not start.`);
+    console.error('Stop the previous Suara Saya server in its own terminal, then run node start.cjs again.');
+  } else {
+    console.error('Suara Saya could not start:', error.message);
+  }
+  process.exitCode = 1;
+});
+server.once('listening', () => {
+  const origin = `http://${host || 'localhost'}:${PORT}`;
+  console.log(`Suara Saya backend running on ${origin}`);
+  if (localBoard) console.log(`Teacher sign-up: ${origin}/teacher/signup`);
 });

@@ -1,5 +1,5 @@
 import { database } from './indexedDB'
-import { historyChanged } from './activityService'
+import { historyChanged, reconcile } from './activityService'
 import { API } from '../context/api'
 
 // A pending row is the queue entry. Keep the original ID through every retry.
@@ -15,9 +15,19 @@ export async function flushQueue(owner, uploadToken, signal) {
       body:JSON.stringify(row), signal:AbortSignal.any([signal, AbortSignal.timeout(10000)])
     })
     if (response.status === 401 || response.status === 403) return 'Sign in again to sync'
+    if (response.status === 410) {
+      const {removed} = await response.json()
+      if (!removed?.length) throw Error('Deletion not confirmed')
+      await reconcile(owner,removed)
+      continue
+    }
     if (response.status === 400 || response.status === 413) { rejected = true; continue }
     if (!response.ok || (await response.json()).activityId !== row.activityId) throw Error('Missing acknowledgement')
-    await db.put('activities',{...row,syncStatus:'synced'})
+    // An earlier deletion may have removed the row while this upload was in flight.
+    const tx = db.transaction('activities','readwrite')
+    const pending = await tx.store.get([owner,row.activityId])
+    if (pending) await tx.store.put({...pending,syncStatus:'synced'})
+    await tx.done
     historyChanged()
   }
   return rejected ? 'Some records need review' : 'Up to date'

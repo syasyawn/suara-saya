@@ -8,7 +8,8 @@ export default function TeacherSignup() {
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
-  const [inviteCode, setInviteCode] = useState("");
+  const [email, setEmail] = useState("");
+  const [school, setSchool] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -31,8 +32,8 @@ export default function TeacherSignup() {
       setError("The two PINs do not match.");
       return;
     }
-    if (!inviteCode.trim()) {
-      setError("Please enter the school registration code.");
+    if (!email.trim() || !school.trim()) {
+      setError("Enter your email and school or centre.");
       return;
     }
 
@@ -41,7 +42,8 @@ export default function TeacherSignup() {
       await postJson("/api/auth/register", {
         teacherName: name.trim(),
         teacherPin: pin,
-        inviteCode: inviteCode.trim(),
+        email: email.trim(),
+        school: school.trim(),
       });
       navigate("/teacher/login", {
         state: { notice: "Account created. Please log in." },
@@ -54,17 +56,41 @@ export default function TeacherSignup() {
   };
 
   return (
-    <TeacherAuthLayout title="Sign Up">
+    <TeacherAuthLayout title="Teacher sign-up">
       <form onSubmit={handleSubmit}>
         <TeacherField
           icon="user"
           type="text"
           placeholder="Username"
+          maxLength={30}
+          required
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoComplete="username"
           disabled={loading}
           autoFocus
+        />
+        <TeacherField
+          icon="email"
+          type="email"
+          placeholder="Email address"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          autoComplete="email"
+          maxLength={254}
+          disabled={loading}
+          required
+        />
+        <TeacherField
+          icon="school"
+          type="text"
+          placeholder="School / Centre"
+          value={school}
+          onChange={e => setSchool(e.target.value)}
+          autoComplete="organization"
+          maxLength={140}
+          disabled={loading}
+          required
         />
         <TeacherField
           icon="lock"
@@ -88,16 +114,6 @@ export default function TeacherSignup() {
           autoComplete="new-password"
           disabled={loading}
         />
-        <TeacherField
-          icon="key"
-          type="password"
-          placeholder="School registration code"
-          value={inviteCode}
-          onChange={(e) => setInviteCode(e.target.value)}
-          autoComplete="off"
-          disabled={loading}
-        />
-
         {error && <p className="tauth-error" role="alert">{error}</p>}
 
         <button className="tauth-button" type="submit" disabled={loading}>

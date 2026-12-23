@@ -1,4 +1,6 @@
 import './App.css'
+import ConnectionStatus from './components/ConnectionStatus'
+import StudentName from './components/StudentName'
 import Background from './components/Background'
 import { Link } from 'react-router-dom'
 import EmergencyButton from './components/EmergencyButton'
@@ -14,7 +16,7 @@ import { categories } from "./data/communicationData";
 function App() {
   const [selectedCategory, setSelectedCategory] = useState(null)
   const { icons } = useIcons()
-  const { practice, account, logout } = useAuth()
+  const { practice, account, logout, boardTeacher } = useAuth()
   const [audioIssue, setAudioIssue] = useState('')
   const [saveIssue, setSaveIssue] = useState(false)
   useEffect(() => {
@@ -26,23 +28,13 @@ function App() {
   }
   function handleSelection(item) {
     // An optional tone must never prevent speech or recording.
-    if (!calm) {
-      try {
-        if (item.id === 'quick-help') playEmergencySiren()
-        else playTapChime()
-      } catch { /* Some devices disable Web Audio. */ }
-    }
+    try {
+      if (item.id === 'quick-help') playEmergencySiren()
+      else playTapChime()
+    } catch { /* Some devices disable Web Audio. */ }
     playPhrase(item)
     recordSelection(practice,item).catch(() => setSaveIssue(true))
   }
-
-  const [calm, setCalm] = useState(() => {
-    try { return localStorage.getItem('calm') === '1' } catch { return false }
-  })
-
-  useEffect(() => {
-    try { localStorage.setItem('calm', calm ? '1' : '0') } catch { /* optional preference */ }
-  }, [calm])
 
   const categoryItems = Object.fromEntries(
     categories.map((category) => [
@@ -52,20 +44,14 @@ function App() {
   )
 
   return (
-    <div className={calm ? 'app calm' : 'app'}>
-      <Background calm={calm} />
+    <div className="app">
+      <Background />
 
-      <nav className="board-bar">
-      <span>{practice ? practice.student.name + ' · Practice' : 'Class board'}</span>
-      <Link to="/teacher/login">{practice ? 'End practice · PIN' : 'Teacher'}</Link>
-      <button
-        className="calm-toggle"
-        onClick={() => setCalm((c) => !c)}
-        aria-pressed={calm}
-        aria-label="Toggle calm mode"
-      >
-        {calm ? '▶ Motion' : '⏸ Calm'}
-      </button>
+      <nav className="board-bar" aria-label="Board controls">
+        {practice ? <StudentName name={practice.student.name} id={practice.student.id} practice /> :
+          <span className="class-board-label">Class board</span>}
+        <ConnectionStatus />
+        <Link to="/teacher/login">{practice || boardTeacher ? '🔒 Back to teacher' : 'Teacher'}</Link>
       </nav>
       {audioIssue && <div className="board-notice" role="alert">{audioIssue}</div>}
       {saveIssue && <div className="board-notice" role="alert">Cannot save activity. Please tell your teacher.</div>}

@@ -1,6 +1,7 @@
+import StudentName from '../StudentName'
 import {useEffect,useState} from 'react'
 import {useAuth} from '../../context/AuthContext'
-import {readHistory, downloadHistory} from '../../services/activityService'
+import {readHistory, downloadHistory, watchHistory} from '../../services/activityService'
 import './ActivityHistory.css'
 
 const day = timestamp => {
@@ -16,7 +17,6 @@ export default function ActivityHistory({students}) {
   const [filters,setFilters] = useState(blank)
   const [limit,setLimit] = useState(25)
   const [notice,setNotice] = useState('')
-  const [cached,setCached] = useState(false)
   const [revision,reload] = useState(0)
   useEffect(() => {
     let alive = true
@@ -33,12 +33,11 @@ export default function ActivityHistory({students}) {
     }
     load()
     refresh()
-    navigator.serviceWorker?.ready.then(() => { if (alive) setCached(true) })
-    window.addEventListener('history-updated', load)
+    const unsubscribe = watchHistory(load)
     window.addEventListener('online',refresh)
     return () => {
       alive = false
-      window.removeEventListener('history-updated', load)
+      unsubscribe()
       window.removeEventListener('online',refresh)
     }
   },[account,revision])
@@ -63,12 +62,11 @@ export default function ActivityHistory({students}) {
     return {value:filters[key],onChange:e=>{setFilters({...filters,[key]:e.target.value});setLimit(25)}}
   }
   return <section className="history">
-    <header><div><h1>Activity history</h1><p>Individual practice only · Times shown on this device</p></div>
+    <header><h1>Activity history</h1>
       <button onClick={()=>{window.dispatchEvent(new Event('queue-changed'));reload(revision+1)}}>Sync now</button>
     </header>
-    <div role="status" className="sync-info">
-      <strong>{syncStatus || 'Checking sync…'}</strong> · {cached ? 'Offline board ready' : 'Offline board not ready'} {notice}
-    </div>
+    {(notice || (syncStatus && syncStatus !== 'Up to date')) &&
+      <div role="status" className="sync-info">{notice || syncStatus}</div>}
     <div className="filter-row">
       <label>Student<select {...field('student')}><option value="">All students</option>
         {[...names].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
@@ -88,7 +86,7 @@ export default function ActivityHistory({students}) {
         <div className="log-scroll"><table><thead><tr><th>Date and time</th><th>Student</th>
           <th>Phrase</th><th>Category</th><th>Status</th></tr></thead>
           <tbody>{visible.slice(0,limit).map(row=><tr key={row.activityId}>
-            <td>{format.format(new Date(row.timestamp))}</td><td>{row.studentName}</td>
+            <td>{format.format(new Date(row.timestamp))}</td><td><StudentName name={row.studentName} id={row.studentId} /></td>
             <td>{row.phrase}</td><td>{row.category}</td>
             <td><span className={row.syncStatus}>{row.syncStatus==='pending'?'Pending':'Synced'}</span></td>
           </tr>)}</tbody></table></div>

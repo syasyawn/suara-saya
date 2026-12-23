@@ -43,14 +43,14 @@ async function database() {
   const config = fresh ? {
     DATABASE_URL: local + encodeURIComponent(await password()) + target,
     AUTH_TOKEN_SECRET: randomBytes(32).toString('hex'),
-    TEACHER_INVITE_CODE: randomBytes(8).toString('hex'),
+    PIN_RESET_CODE: randomBytes(16).toString('hex'),
     PORT: '3001'
   } : dotenv.parse(fs.readFileSync(file))
   const url = new URL(config.DATABASE_URL)
   if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
       !['localhost', '127.0.0.1'].includes(url.hostname) || url.username !== 'suara_user' ||
       url.pathname !== '/suara_saya' || (url.port && url.port !== '5432') || url.search ||
-      !config.AUTH_TOKEN_SECRET || !config.TEACHER_INVITE_CODE ||
+      !config.AUTH_TOKEN_SECRET ||
       (config.PORT && config.PORT !== '3001')) {
     throw Error('Check backend/.env. This launcher expects local suara_saya, user suara_user and app port 3001. File unchanged.')
   }
@@ -60,13 +60,19 @@ async function database() {
     const { rows: [info] } = await db.query('SELECT current_database() AS db, current_user AS who')
     if (info.db !== 'suara_saya' || info.who !== 'suara_user') throw Error('Unexpected database.')
     await db.query(fs.readFileSync(path.join(api,'schema.sql'), 'utf8'))
-    await db.query('SELECT teacher_id, history_key FROM teachers LIMIT 0')
+    await db.query('SELECT teacher_id, history_key, email, school FROM teachers LIMIT 0')
     await db.query('SELECT activity_id, session_id, occurred_at FROM activities LIMIT 0')
   } finally { await db.end() }
   if (fresh) {
     const settings = Object.entries(config).map(([k,v]) => k + '=' + v).join('\n') + '\n'
     fs.writeFileSync(file, settings, { flag:'wx', mode:0o600 })
-    console.log('Private backend/.env created. For teacher sign-up, use TEACHER_INVITE_CODE from this file.')
+    console.log('Private backend/.env created. Keep the administrator PIN_RESET_CODE private.')
+  } else if (config.PIN_RESET_CODE === undefined) {
+    // A previously shared signup code must never be reused for recovery.
+    execFileSync('git', ['check-ignore', '-q', 'backend/.env'], { cwd: __dirname })
+    config.PIN_RESET_CODE = randomBytes(16).toString('hex')
+    fs.appendFileSync(file, '\nPIN_RESET_CODE=' + config.PIN_RESET_CODE + '\n')
+    console.log('Added a private administrator PIN_RESET_CODE to backend/.env.')
   }
   Object.assign(process.env, config, { PORT:'3001', SUARA_LOCAL_BOARD:'1' })
   console.log('PostgreSQL connected. Teacher and activity tables ready.')

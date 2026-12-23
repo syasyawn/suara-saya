@@ -113,63 +113,6 @@
   background: #facccc;
 }
 
-/* Modal overlay */
-.student-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  z-index: 1000;
-}
-
-/* Add and edit student modal */
-.student-modal {
-  background: white;
-  width: 100%;
-  max-width: 450px;
-  padding: 30px;
-  border-radius: 20px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-}
-
-.student-modal h2 {
-  margin: 0 0 25px;
-  color: #25345c;
-  font-size: 24px;
-}
-
-.student-modal form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.student-modal label {
-  color: #25345c;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.student-modal input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d5dbea;
-  border-radius: 8px;
-  font-size: 16px;
-  background: #f8f9ff;
-  color: #25345c;
-  margin-bottom: 10px;
-}
-
-.student-modal input:focus {
-  outline: 2px solid #4c60c1;
-}
-
 /* Form buttons */
 .student-form-actions {
   display: flex;
@@ -191,20 +134,60 @@
 .student-cancel-btn:hover {
   background: #d5dcf5;
 }
-
-/* Responsive layout */
-@media (max-width: 600px) {
-  .student-page-header {
-    flex-direction: column;
-    align-items: flex-start;
+.roster-total { display:inline-flex; align-items:center; gap:10px; color:#526483; }
+.roster-total strong { color:#324996; padding:4px 10px; background:#e4eaff; border-radius:10px; }
+.student-page-header { flex-wrap:wrap; margin-bottom:20px; }
+.roster-tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+.roster-tools .student-search { flex: 1 1 230px; min-width: 0; margin:0; }
+.roster-tools select, .roster-tools button, .missing-students button {
+  color:#364e92; font-size:15px; border-radius:12px; background:white; border:1px solid #d5dbea;
+  cursor:pointer; padding: 12px 14px; font-weight:600;
+}
+.missing-students { background:#fff4d9; padding:16px 20px; border-radius:14px; margin-bottom:18px; }
+.missing-students p { margin:5px 0 12px; color:#735025; }
+.missing-students button { margin: 2px 8px 2px 0; overflow-wrap:anywhere; max-width:100%; }
+.student-editor { display:grid; gap:16px; }
+.student-editor p { margin:0; color:#425675; line-height:1.55; }
+.student-editor label { display:grid; gap:7px; font-weight:600; min-width:0; }
+.student-editor input {
+  width:100%; min-width:0; padding:13px; border-radius:10px; color:#25345c;
+  font:inherit; font-weight:400; border:1px solid #b9c6dd;
+}
+.student-editor small { color:#516583; margin-top:-8px; }
+.student-editor [role=alert] { color:#a51f36; }
+.student-editor .student-form-actions { margin-top:4px; flex-wrap:wrap; }
+.student-editor button { min-height:44px; }
+.confirm-delete {
+  color:white; background:#b62738; font-size:15px; font-weight:600; border:0; border-radius:10px; padding:12px 18px; cursor:pointer;
+}
+.student-management button:disabled { opacity:.55; cursor:default; }
+.student-table th, .student-table td { padding:16px 14px; overflow-wrap:anywhere; }
+.student-table td:first-child { width:28%; }
+.student-table td:nth-child(2) { white-space:nowrap; }
+.student-table td:last-child { width:1%; }
+.roster-actions { display:flex; align-items:center; gap:6px; }
+.student-table .roster-actions button { margin:0; min-height:42px; padding:10px 14px; white-space:nowrap; }
+.student-support { font-size:15px; color:#536481; }
+@media(max-width:1130px) {
+  .student-table-container { background:transparent; box-shadow:none; }
+  .student-table thead { position:absolute; height:1px; width:1px; clip-path:inset(50%); overflow:hidden; }
+  .student-table,.student-table tbody { display:block; }
+  .student-table tr {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px;
+    padding:15px; margin-bottom:12px; border:1px solid #e0e6f5; border-radius:16px; background:white;
   }
-
-  .student-table th,
-  .student-table td {
-    padding: 12px;
-  }
-
-  .student-modal {
-    padding: 20px;
-  }
+  .student-table td:first-child,.student-table td:last-child { width:auto; }
+  .student-management .student-table td { padding:0; border:none; }
+  .student-table td:nth-child(2) { font-size:14px; }
+  .student-table .student-support,.student-table td:last-child { grid-column:1/-1; }
+  .student-table .student-support::before { content:"Support needs · "; color:#536481; }
+  .roster-actions { flex-wrap:wrap; }
+  .student-table .roster-actions button { padding:10px 12px; min-height:44px; }
+  .roster-actions .student-add-btn { flex:1; }
+}
+@media(max-width:600px) {
+  .student-table .roster-actions button { padding-inline:9px; font-size:14px; }
+  .roster-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  .roster-tools .student-search { grid-column:1/-1; font-size:15px; padding-inline:12px; }
+  .roster-tools select { min-width:0; width:100%; }
 }
