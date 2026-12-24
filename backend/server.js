@@ -10,6 +10,9 @@ const PORT = process.env.PORT || 3001;
 app.use(cors({ origin: 'http://localhost:5173' }));
 app.use(express.json());
 
+const { AUDIO_DIR } = require('./services/speechService');
+app.use('/audio', express.static(AUDIO_DIR));
+
 // Public health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'suara-saya-authentication' });

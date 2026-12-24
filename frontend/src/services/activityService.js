@@ -54,9 +54,9 @@ export async function reconcile(owner,removed=[],rows=[]) {
   const markers = await loadMarkers(settings,owner)
   let changed = false
   for (const {kind,id} of removed) {
-    if (!markers[kind].has(id)) {
-      markers[kind].add(id)
-      changed = true
+    if (markers[kind] && !markers[kind].has(id)) {
+      markers[kind].add(id);
+      changed = true;
     }
   }
   if (changed) {

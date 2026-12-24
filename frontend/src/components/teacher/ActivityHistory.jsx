@@ -53,6 +53,8 @@ export default function ActivityHistory({students}) {
   const counts = new Map()
   for (const row of visible) counts.set(row.phrase,(counts.get(row.phrase)||0)+1)
   const top = [...counts].sort((a,b)=>b[1]-a[1]).slice(0,5)
+  const emergencyRows = visible.filter((r) => r.category === 'Emergency');
+  const latestEmergency = emergencyRows[0];
   const metrics = [
     ['Selections',visible.length], ['Different icons',new Set(visible.map(r=>r.iconId)).size],
     ['Sessions with taps',new Set(visible.map(r=>r.sessionId)).size],
@@ -67,6 +69,16 @@ export default function ActivityHistory({students}) {
     </header>
     {(notice || (syncStatus && syncStatus !== 'Up to date')) &&
       <div role="status" className="sync-info">{notice || syncStatus}</div>}
+          {latestEmergency && (
+      <div role="alert" className="emergency-summary-banner">
+        <strong>
+          🚨 {emergencyRows.length} emergency alert{emergencyRows.length === 1 ? '' : 's'} recorded
+        </strong>
+        <span>
+          Latest: <b>{latestEmergency.studentName}</b> · {format.format(new Date(latestEmergency.timestamp))}
+        </span>
+      </div>
+    )}
     <div className="filter-row">
       <label>Student<select {...field('student')}><option value="">All students</option>
         {[...names].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
@@ -85,11 +97,30 @@ export default function ActivityHistory({students}) {
       <article><h2>Recent selections</h2>
         <div className="log-scroll"><table><thead><tr><th>Date and time</th><th>Student</th>
           <th>Phrase</th><th>Category</th><th>Status</th></tr></thead>
-          <tbody>{visible.slice(0,limit).map(row=><tr key={row.activityId}>
-            <td>{format.format(new Date(row.timestamp))}</td><td><StudentName name={row.studentName} id={row.studentId} /></td>
-            <td>{row.phrase}</td><td>{row.category}</td>
-            <td><span className={row.syncStatus}>{row.syncStatus==='pending'?'Pending':'Synced'}</span></td>
-          </tr>)}</tbody></table></div>
+                    <tbody>
+            {visible.slice(0, limit).map((row) => (
+              <tr
+                key={row.activityId}
+                className={row.category === 'Emergency' ? 'emergency-row' : undefined}
+              >
+                <td>{format.format(new Date(row.timestamp))}</td>
+                <td><StudentName name={row.studentName} id={row.studentId} /></td>
+                <td>{row.phrase}</td>
+                <td>
+                  {row.category === 'Emergency' ? (
+                    <span className="emergency-badge">🚨 Emergency</span>
+                  ) : (
+                    row.category
+                  )}
+                </td>
+                <td>
+                  <span className={row.syncStatus}>
+                    {row.syncStatus === 'pending' ? 'Pending' : 'Synced'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody></table></div>
         {visible.length>limit && <button onClick={()=>setLimit(limit+25)}>Show more</button>}</article>
     </> : <article><h2>{rows.length ? 'No matching selections' : 'No practice selections yet'}</h2>
       <p>{rows.length ? 'Reset your filters to see all activity.' : 'Open Students and select Start practice. Each picture tap will appear here.'}</p></article>}

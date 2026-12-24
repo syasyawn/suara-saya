@@ -27,3 +27,29 @@
 .history .synced {color:#166044;background:#dcf5eb}
 @media(max-width:1050px){.history .metrics {grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.teacher-sidebar {display:grid;grid-template-columns:1fr 1fr}.history article{padding:14px}.teacher-header{padding:15px}.teacher-header-actions{gap:6px}.teacher-profile{padding:8px}.teacher-content{padding:14px}.student-page-header{flex-wrap:wrap}.student-table td,.student-table th{padding:9px}.student-table td button{margin:4px 0}}
+
+
+.history .emergency-row { background: #fff5f5; }
+.history .emergency-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  background: #fde2e2;
+  color: #a61b1b;
+}
+.history .emergency-summary-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 2px solid #f5a3a3;
+  border-radius: 14px;
+  background: #fff1f1;
+  color: #9b1c1c;
+  font-size: 15px;
+}
