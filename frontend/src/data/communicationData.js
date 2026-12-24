@@ -143,8 +143,8 @@ export const initialIcons = Object.entries({
   "People": peopleItems,
   "Express Myself": expressItems,
 }).flatMap(([category, items]) =>
-  items.map((item, index) => ({
-    id: `${category}-${index}`,
+  items.map((item) => ({
+    id: item.image,
     name: item.phrase,
     category: category,
     phrase: item.phrase,

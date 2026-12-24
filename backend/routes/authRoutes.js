@@ -1,15 +1,14 @@
-
 const express = require('express');
 const crypto = require('crypto');
-const rateLimit = require('express-rate-limit');
-
+const { rateLimit } = require('express-rate-limit');
 const {
   registerTeacher,
+  issueRecoveryCode,
+  updateProfile,
   resetTeacherPin,
   verifyTeacherPin,
 } = require('../services/userManagement');
-
-const {
+const{
   createTeacherToken,
   requireTeacherAuth,
 } = require('../middleware/requireTeacherAuth');
@@ -22,98 +21,70 @@ const codeLimiter = rateLimit({
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: 'Too many attempts. Please try again later.' },
+  message: {message: 'Too many attempts. Please try again later.'},
 });
 
-// Soft IP-level limiter complementing per-account PIN lockout.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 30,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { authenticated: false, message: 'Too many login requests. Please try again shortly.' },
-});
-
-// Compare the submitted registration code with the one in .env
-function validInviteCode(code) {
-  const expected = process.env.TEACHER_INVITE_CODE;
-
+// Recovery remains separate from open sign-up.
+function validResetCode(code){
+  const expected = process.env.PIN_RESET_CODE;
   if (!expected || typeof code !== 'string') return false;
-
   const a = crypto.createHash('sha256').update(code).digest();
   const b = crypto.createHash('sha256').update(expected).digest();
-
   return crypto.timingSafeEqual(a, b);
 }
 
 function sendError(res, err, label) {
-  if (err.status) {
-    return res.status(err.status).json({ message: err.message });
-  }
-
+  if (err.status) return res.status(err.status).json({ message: err.message });
   console.error(label, err);
-  return res.status(500).json({
-    message: 'Server error. Please try again.',
-  });
+  return res.status(500).json({ message: 'Server error. Please try again.' });
 }
 
-// POST /api/auth/register
 router.post('/register', codeLimiter, async (req, res) => {
-  const { teacherName, teacherPin, inviteCode } = req.body;
-
-  if (!validInviteCode(inviteCode)) {
-    return res.status(403).json({
-      message: 'Invalid registration code.',
-    });
-  }
-
+  const { teacherName, teacherPin, email, school } = req.body || {};
   try {
-    const teacher = await registerTeacher(teacherName, teacherPin);
-
-    return res.status(201).json({
-      message: 'Account created.',
-      teacher,
-    });
+    const teacher = await registerTeacher(teacherName, teacherPin, email, school);
+    return res.status(201).json({ message: 'Account created.', teacher });
   } catch (err) {
     return sendError(res, err, 'Register error:');
   }
 });
 
-// POST /api/auth/reset-pin
-router.post('/reset-pin', codeLimiter, async (req, res) => {
-  const { teacherName, newPin, inviteCode } = req.body;
-
-  if (!validInviteCode(inviteCode)) {
-    return res.status(403).json({
-      message: 'Invalid registration code.',
-    });
-  }
-
+router.patch('/profile', requireTeacherAuth, async (req, res) => {
+  const { email, school } = req.body || {};
   try {
-    await resetTeacherPin(teacherName, newPin);
+    return res.json(await updateProfile(req.teacher.teacherId, email, school));
+  } catch (err) {
+    return sendError(res, err, 'Profile update failed:');
+  }
+});
 
-    return res.status(200).json({
-      message: 'PIN has been reset.',
-    });
+router.post('/recovery-code', requireTeacherAuth, codeLimiter, async (req, res) => {
+  try {
+    const code = await issueRecoveryCode(req.teacher, req.body?.pin);
+    return res.set('Cache-Control','no-store').json({code});
+  } catch (err) {
+    return sendError(res, err, 'Recovery setup failed:');
+  }
+});
+
+router.post('/reset-pin', codeLimiter, async (req, res) => {
+  const { teacherName, newPin, resetCode } = req.body || {};
+  if (typeof resetCode !== 'string' || !resetCode.trim() || resetCode.length > 256) {
+    return res.status(400).json({ message: 'Enter a recovery code.' });
+  }
+  try {
+    await resetTeacherPin(teacherName, newPin, resetCode, validResetCode(resetCode));
+    return res.status(200).json({ message: 'PIN has been reset.' });
   } catch (err) {
     return sendError(res, err, 'Reset error:');
   }
 });
 
 // POST /api/auth/verify-pin -> username or email + PIN login, returns a token
-router.post('/verify-pin', loginLimiter, async (req, res) => {
+router.post('/verify-pin', async (req, res) => {
   try {
-    const { teacherName, teacherPin } = req.body || {};
-
-    if (typeof teacherName !== 'string' || !teacherName.trim() || !teacherPin) {
-      return res.status(400).json({
-        authenticated: false,
-        message: 'Enter your username or email and PIN.',
-      });
-    }
-
+    const { teacherName, teacherPin } = req.body;
     const result = await verifyTeacherPin(teacherName, teacherPin);
-
     if (!result.ok) {
       return res.status(result.status).json({
         authenticated: false,
@@ -124,25 +95,22 @@ router.post('/verify-pin', loginLimiter, async (req, res) => {
     }
 
     const token = createTeacherToken(result.teacher);
-
     return res.status(200).json({
       authenticated: true,
       token,
+      uploadToken: createTeacherToken(result.teacher, 'upload'),
       teacher: result.teacher,
     });
   } catch (err) {
     console.error('PIN verification error:', err);
-
-    return res.status(err.status || 500).json({
+    return res.status(500).json({
       authenticated: false,
-      message: err.status
-        ? err.message
-        : 'Internal server error during login.',
+      message: 'Internal server error during login.',
     });
   }
 });
 
-// GET /api/auth/session
+// GET /api/auth/session -> confirms an existing token is still valid
 router.get('/session', requireTeacherAuth, (req, res) => {
   return res.status(200).json({
     authenticated: true,

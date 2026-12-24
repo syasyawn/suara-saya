@@ -43,15 +43,12 @@ const RAY_POINTS = Array.from({ length: 24 })
 
 /* ---------- Rainbow: fades in for ~10s every minute or two ---------- */
 
-function useRainbow(enabled) {
+function useRainbow() {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!enabled || reduced) {
-      setShow(false)
-      return undefined
-    }
+    if (reduced) return undefined
 
     let waitTimer
     let showTimer
@@ -72,7 +69,7 @@ function useRainbow(enabled) {
       clearTimeout(showTimer)
       setShow(false)
     }
-  }, [enabled])
+  }, [])
 
   return show
 }
@@ -185,8 +182,8 @@ function Flower({ left, bottom, height, petal, center, delay }) {
 
 /* ---------- Scene ---------- */
 
-function Background({ calm = false }) {
-  const rainbowOn = useRainbow(!calm)
+function Background() {
+  const rainbowOn = useRainbow()
 
   return (
     <div className="bg-scene" aria-hidden="true">

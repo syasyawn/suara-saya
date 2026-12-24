@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
 
 .tauth-page {
   position: fixed;
@@ -46,12 +45,12 @@
   z-index: 1;
   margin: auto;
   width: 100%;
-  max-width: 340px;
+  max-width: 390px;
   box-sizing: border-box;
   padding: 28px 34px 30px;
   background: #1b5e20;
   color: #fff;
-  border-radius: 6px;
+  border-radius: 22px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -71,14 +70,14 @@
 .tauth-input {
   width: 100%;
   box-sizing: border-box;
-  height: 40px;
+  height: 46px;
   padding: 0 42px 0 16px;
   border: none;
   border-radius: 999px;
-  background: #4fa05a;
+  background: #327940;
   color: #fff;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
 }
 .tauth-input::placeholder { color: rgba(255, 255, 255, 0.9); }
 .tauth-input:focus { outline: 2px solid #fff; }
@@ -104,13 +103,13 @@
 
 .tauth-button {
   width: 100%;
-  height: 38px;
+  height: 46px;
   border: none;
   border-radius: 999px;
   background: #fff;
   color: #1b3d1f;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -130,56 +129,20 @@
   font-size: 0.8rem;
 }
 .tauth-foot a { color: #fff; font-weight: 600; }
-
-/* ===== Member 2 Auth Polish & Accessibility ===== */
-
-.tauth-button {
-  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+.tauth-info { text-align: center; line-height: 1.5; font-size: .96rem; }
+.tauth-switch {
+  display: block;
+  margin: 12px auto 0;
+  background: transparent;
+  border: 0;
+  color: white;
+  font: inherit;
+  font-size: .85rem;
+  text-decoration: underline;
+  cursor: pointer;
 }
-
-.tauth-button:hover:not(:disabled) {
-  background: #f3faf3;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 24%);
-}
-
-.tauth-button:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.tauth-back {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.tauth-back:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgb(0 0 0 / 20%);
-}
-
-.tauth-error:not(:empty),
-.tauth-notice:not(:empty) {
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.tauth-error:not(:empty) {
-  background: rgb(180 35 24 / 38%);
-  border: 1px solid rgb(255 194 194 / 55%);
-}
-
-.tauth-notice:not(:empty) {
-  background: rgb(255 255 255 / 16%);
-  border: 1px solid rgb(201 247 197 / 55%);
-}
-
-.tauth-button:focus-visible,
-.tauth-back:focus-visible,
-.tauth-link:focus-visible,
-.tauth-switch:focus-visible {
-  outline: 3px solid #ffe082;
-  outline-offset: 2px;
+.tauth-link, .tauth-foot { font-size: .9rem; }
+@media (max-width: 520px) {
+  .tauth-page { padding: 72px 14px 20px; }
+  .tauth-card { padding: 24px 20px; }
 }
