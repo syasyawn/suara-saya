@@ -1,3 +1,4 @@
+import {forgetUnlock} from '../context/boardUnlock'
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { postJson } from "../context/api";
@@ -5,8 +6,10 @@ import TeacherAuthLayout from "./TeacherAuthLayout";
 import TeacherField from "./TeacherField";
 
 export default function TeacherForgotPin() {
+  const phone = import.meta.env.VITE_ADMIN_PHONE?.trim() || "";
+  const dial = phone.replace(/[ ()-]/g, "");
   const [name, setName] = useState("");
-  const [inviteCode, setInviteCode] = useState("");
+  const [resetCode, setResetCode] = useState("");
   const [pin, setPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState("");
@@ -20,11 +23,11 @@ export default function TeacherForgotPin() {
     setError("");
 
     if (!name.trim()) {
-      setError("Please enter your username.");
+      setError("Enter your email or username.");
       return;
     }
-    if (!inviteCode.trim()) {
-      setError("Please enter the school registration code.");
+    if (!resetCode.trim()) {
+      setError("Enter your recovery code.");
       return;
     }
     if (!/^\d{4,6}$/.test(pin)) {
@@ -41,10 +44,11 @@ export default function TeacherForgotPin() {
       await postJson("/api/auth/reset-pin", {
         teacherName: name.trim(),
         newPin: pin,
-        inviteCode: inviteCode.trim(),
+        resetCode: resetCode.trim(),
       });
+      forgetUnlock()
       navigate("/teacher/login", {
-        state: { notice: "PIN has been reset. Please log in." },
+        state: { notice: "PIN reset. Log in and save a new recovery code." },
       });
     } catch (err) {
       setError(err.message);
@@ -55,11 +59,12 @@ export default function TeacherForgotPin() {
 
   return (
     <TeacherAuthLayout title="Reset PIN">
+      <p className="tauth-info">Use your saved code. Five wrong tries disable it.</p>
       <form onSubmit={handleSubmit}>
         <TeacherField
           icon="user"
           type="text"
-          placeholder="Username"
+          placeholder="Email or username"
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoComplete="username"
@@ -69,9 +74,9 @@ export default function TeacherForgotPin() {
         <TeacherField
           icon="key"
           type="password"
-          placeholder="School registration code"
-          value={inviteCode}
-          onChange={(e) => setInviteCode(e.target.value)}
+          placeholder="Recovery code"
+          value={resetCode}
+          onChange={(e) => setResetCode(e.target.value)}
           autoComplete="off"
           disabled={loading}
         />
@@ -105,6 +110,11 @@ export default function TeacherForgotPin() {
         </button>
       </form>
 
+      <p className="tauth-foot">
+        No code? {/^\+?[0-9]{7,15}$/.test(dial)
+          ? <a href={`tel:${dial}`}>Call admin {phone}</a>
+          : "Contact your school office."}
+      </p>
       <p className="tauth-foot">
         <Link to="/teacher/login">Back to login</Link>
       </p>

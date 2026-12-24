@@ -1,5 +1,9 @@
+import {useAuth} from '../../context/AuthContext'
+import TeacherDialog from './TeacherDialog'
+import {reconcile} from '../../services/activityService'
+import {isCustom,prepareFriendly} from '../../services/cacheService'
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./CustomiseBoard.css";
 import {
   categories as sharedCategories,
@@ -20,10 +24,91 @@ const categories = sharedCategories.map((category) => ({
   color: categoryColors[category.color],
 }));
 
+function AutoSpeech({icons, lastSaved}) {
+  const {authFetch} = useAuth()
+  const [notice,setNotice] = useState('')
+  // Give the latest save priority. Retry older uncached phrases on reconnect
+  // and when the teacher opens Customise Board again. Never block an icon tap.
+  useEffect(() => {
+    let stopped = false
+    let run = 0
+    async function prepare() {
+      const ticket = ++run
+      const phrases = new Set(icons.map(icon => icon.phrase).filter(isCustom))
+      const latest = lastSaved?.phrase
+      if (phrases.delete(latest)) {
+        setNotice('Preparing friendly audio…')
+        const ready = await prepareFriendly(latest,authFetch)
+        if (stopped || ticket !== run) return
+        setNotice(ready ? 'Friendly audio ready offline.' :
+          'Using device speech for now. Reopen Customise Board when connected to retry.')
+      } else setNotice('')
+      for (const phrase of phrases) {
+        if (stopped || ticket !== run || !navigator.onLine) break
+        await prepareFriendly(phrase,authFetch)
+      }
+    }
+    prepare()
+    window.addEventListener('online',prepare)
+    return () => {
+      stopped = true
+      window.removeEventListener('online',prepare)
+    }
+  },[icons,lastSaved,authFetch])
+
+  return notice ? <p role="status">{notice}</p> : null
+}
+
+function DeleteIcon({icon,close,setIcons}) {
+  const {account,authFetch} = useAuth()
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  async function remove() {
+    if (busy) return
+    if (!navigator.onLine) {
+      setError('Reconnect before deleting this icon and its history.')
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      const result = await authFetch('/api/activities/icon',{
+        method:'DELETE',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({iconId:String(icon.id)}),signal:AbortSignal.timeout(12000)
+      })
+      if (!result.ok) throw Error('Deletion unavailable')
+      const {removed} = await result.json()
+      if (!removed?.some(row => row.kind === 'icon' && row.id === String(icon.id))) {
+        throw Error('Deletion not confirmed')
+      }
+      await reconcile(account.teacher.owner,removed)
+      setIcons(previous => previous.filter(item => item.id !== icon.id))
+      close()
+    } catch {
+      setError('Could not confirm deletion. Reconnect and try again.')
+      setBusy(false)
+    }
+  }
+  return <TeacherDialog title="Delete icon and phrase?" onClose={close} locked={busy}>
+    <div className="student-editor">
+      <p>Deleting <strong>“{icon.phrase}”</strong> permanently clears its history for all your students.</p>
+      {error && <div role="alert">{error}</div>}
+      <div className="student-form-actions">
+        <button type="button" data-focus="" className="student-cancel-btn" onClick={close} disabled={busy}>Cancel</button>
+        <button type="button" className="confirm-delete" disabled={busy} onClick={remove}>
+          {busy ? 'Deleting…' : 'Delete icon'}
+        </button>
+      </div>
+    </div>
+  </TeacherDialog>
+}
+
 function CustomiseBoard({ icons, setIcons }) {
+  const [deleting,setDeleting] = useState(null)
   const [selectedCategory, setSelectedCategory] =
     useState("Food & Drinks");
 
+  const [lastSaved,setLastSaved] = useState(null)
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
@@ -129,26 +214,15 @@ function CustomiseBoard({ icons, setIcons }) {
       setIcons((previous) => [
         ...previous,
         {
-          id: Date.now(),
+          id: crypto.randomUUID(),
           ...iconData,
         },
       ]);
     }
 
+    setLastSaved({phrase:iconData.phrase})
     setSelectedCategory(category);
     setShowForm(false);
-  }
-
-  function handleDelete(id) {
-    if (
-      window.confirm(
-        "Are you sure you want to delete this icon?"
-      )
-    ) {
-      setIcons((previous) =>
-        previous.filter((icon) => icon.id !== id)
-      );
-    }
   }
 
   return (
@@ -167,6 +241,8 @@ function CustomiseBoard({ icons, setIcons }) {
         </button>
       </div>
 
+      <AutoSpeech icons={icons} lastSaved={lastSaved} />
+      {deleting && <DeleteIcon icon={deleting} close={() => setDeleting(null)} setIcons={setIcons} />}
       <h3>Select Category</h3>
 
       <div className="board-category-grid">
@@ -223,7 +299,7 @@ function CustomiseBoard({ icons, setIcons }) {
 
               <button
                 className="board-delete-btn"
-                onClick={() => handleDelete(icon.id)}
+                onClick={() => setDeleting(icon)}
               >
                 Delete
               </button>
@@ -312,7 +388,7 @@ function CustomiseBoard({ icons, setIcons }) {
               <textarea
                 id="icon-phrase"
                 placeholder="Example: I want water."
-                value={phrase}
+                maxLength={300} value={phrase}
                 onChange={(event) =>
                   setPhrase(event.target.value)
                 }

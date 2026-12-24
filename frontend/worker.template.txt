@@ -1,0 +1,47 @@
+const cacheName = 'suara-board-__VERSION__'
+const files = __FILES__
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName)
+    await cache.addAll(files.map(path => new Request(path, { cache:'reload' })))
+    // Keep the current page intact. The next navigation can use the complete update.
+    await self.skipWaiting()
+  })())
+})
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) {
+      if (name.startsWith('suara-board-') && name !== cacheName) await caches.delete(name)
+    }
+    await self.clients.claim()
+  })())
+})
+self.addEventListener('fetch', event => {
+  const req = event.request
+  const url = new URL(req.url)
+  if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return
+  const key = req.mode === 'navigate' ? '/index.html' : url.pathname
+  event.respondWith((async () => {
+    // Prefer the live teacher form on navigation. A failed request can still use the offline app.
+    if (req.mode === 'navigate' && url.pathname.startsWith('/teacher/')) {
+      try {
+        const page = await fetch(req, { cache:'no-store', signal:AbortSignal.timeout(3000) })
+        if (page.ok && page.headers.get('Content-Type')?.includes('text/html')) return page
+      } catch { /* disconnected or slow */ }
+    }
+    const cache = await caches.open(cacheName)
+    const response = await cache.match(key)
+    if (!response) return fetch(req)
+    // Some tablet browsers request audio a byte range at a time.
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('Range') || '')
+    if (!range || !key.startsWith('/voices/')) return response
+    const data = await response.arrayBuffer()
+    const start = Number(range[1])
+    const end = Math.min(data.byteLength-1,range[2] ? Number(range[2]) : Infinity)
+    if (start > end) return new Response(null,{status:416})
+    return new Response(data.slice(start,end+1), {status:206,headers:{
+      'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':String(end-start+1),
+      'Content-Range':'bytes '+start+'-'+end+'/'+data.byteLength
+    }})
+  })())
+})

@@ -1,7 +1,3 @@
-/**
- * Teacher account management, PIN hashing, lockout & recovery service
- * (Member 2 — User Authentication & Access Control).
- */
 const crypto = require('node:crypto');
 const bcrypt = require('bcrypt');
 const pool = require('../db');
@@ -50,12 +46,8 @@ async function cleanProfile(email, school) {
 
 function profileError(err) {
   if (err.code !== '23505') throw err;
-  throw httpError(
-    409,
-    err.constraint === 'teachers_email_unique'
-      ? 'That email is already in use.'
-      : 'That username is already taken.'
-  );
+  throw httpError(409, err.constraint === 'teachers_email_unique'
+    ? 'That email is already in use.' : 'That username is already taken.');
 }
 
 async function registerTeacher(teacherName, plainPin, email, school) {
@@ -71,9 +63,7 @@ async function registerTeacher(teacherName, plainPin, email, school) {
       [name, pinHash, address, schoolName]
     );
     return result.rows[0];
-  } catch (err) {
-    profileError(err);
-  }
+  } catch (err) { profileError(err); }
 }
 
 async function updateProfile(teacherId, email, school) {
@@ -85,22 +75,16 @@ async function updateProfile(teacherId, email, school) {
     );
     if (!result.rowCount) throw httpError(404, 'Teacher account unavailable.');
     return result.rows[0];
-  } catch (err) {
-    profileError(err);
-  }
+  } catch (err) { profileError(err); }
 }
 
 // Existing long codes remain valid until used or replaced.
 function recoveryHash(code, teacherId) {
   if (/^\d{8}$/.test(code)) {
-    return crypto
-      .createHmac('sha256', process.env.AUTH_TOKEN_SECRET)
-      .update('pin-recovery:' + teacherId + ':' + code)
-      .digest('hex');
+    return crypto.createHmac('sha256',process.env.AUTH_TOKEN_SECRET)
+      .update('pin-recovery:' + teacherId + ':' + code).digest('hex');
   }
-  if (/^[A-F0-9]{32}$/.test(code)) {
-    return crypto.createHash('sha256').update(code).digest('hex');
-  }
+  if (/^[A-F0-9]{32}$/.test(code)) return crypto.createHash('sha256').update(code).digest('hex');
   return null;
 }
 
@@ -109,10 +93,10 @@ async function issueRecoveryCode(session, pin) {
   checkPin(pin);
   const result = await verifyTeacherPin(session.teacherName, pin);
   if (!result.ok) throw httpError(result.status === 423 ? 423 : 400, result.message);
-  const raw = String(crypto.randomInt(100000000)).padStart(8, '0');
+  const raw = String(crypto.randomInt(100000000)).padStart(8,'0');
   const saved = await pool.query(
     'UPDATE teachers SET recovery_hash=$1, recovery_failures=0 WHERE teacher_id=$2 AND session_version=$3',
-    [recoveryHash(raw, session.teacherId), session.teacherId, session.version ?? 0]
+    [recoveryHash(raw,session.teacherId), session.teacherId, session.version ?? 0]
   );
   if (!saved.rowCount) throw httpError(401, 'Sign in again.');
   return raw.match(/.{4}/g).join('-');
@@ -121,50 +105,39 @@ async function issueRecoveryCode(session, pin) {
 // Serialize retries. Five mistakes invalidate the code without locking normal login.
 async function resetTeacherPin(teacherName, newPin, code, admin) {
   const name = typeof teacherName === 'string' ? teacherName.trim() : '';
-  if (!name || name.length > 254) throw httpError(400, 'Enter your email or username.');
+  if (!name || name.length > 254) throw httpError(400,'Enter your email or username.');
   checkPin(newPin);
   const pinHash = await bcrypt.hash(String(newPin), SALT_ROUNDS);
   const db = await pool.connect();
   let accepted = false;
   try {
     await db.query('BEGIN');
-    const { rows: [teacher] } = await db.query(
-      `SELECT teacher_id, recovery_hash FROM teachers
+    const {rows:[teacher]} = await db.query(
+      `SELECT teacher_id,recovery_hash FROM teachers
        WHERE lower(teacher_name)=lower($1) OR lower(email)=lower($1)
-       ORDER BY (lower(teacher_name)=lower($1)) DESC LIMIT 1 FOR UPDATE`,
-      [name]
-    );
+       ORDER BY (lower(teacher_name)=lower($1)) DESC LIMIT 1 FOR UPDATE`,[name]);
     if (teacher) {
-      const digest = recoveryHash(code.replace(/[\s-]/g, '').toUpperCase(), teacher.teacher_id);
-      const savedHash = teacher.recovery_hash;
-      const digestMatches =
-        digest &&
-        savedHash &&
-        digest.length === savedHash.length &&
-        crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(savedHash));
-      if (admin === true || digestMatches) {
+      const digest = recoveryHash(code.replace(/[\s-]/g,'').toUpperCase(),teacher.teacher_id);
+      if (admin === true || (digest && teacher.recovery_hash &&
+          crypto.timingSafeEqual(Buffer.from(digest),Buffer.from(teacher.recovery_hash)))) {
         await db.query(
           `UPDATE teachers SET pin_hash=$1, failed_attempts=0, locked_until=NULL, recovery_hash=NULL,
            recovery_failures=0, session_version=session_version+1 WHERE teacher_id=$2`,
-          [pinHash, teacher.teacher_id]
-        );
+          [pinHash,teacher.teacher_id]);
         accepted = true;
       } else if (teacher.recovery_hash) {
         await db.query(
           `UPDATE teachers SET recovery_failures=recovery_failures+1,
            recovery_hash=CASE WHEN recovery_failures>=4 THEN NULL ELSE recovery_hash END WHERE teacher_id=$1`,
-          [teacher.teacher_id]
-        );
+          [teacher.teacher_id]);
       }
     }
     await db.query('COMMIT');
   } catch (error) {
     await db.query('ROLLBACK');
     throw error;
-  } finally {
-    db.release();
-  }
-  if (!accepted) throw httpError(403, 'Check your email or username and recovery code.');
+  } finally { db.release(); }
+  if (!accepted) throw httpError(403,'Check your email or username and recovery code.');
 }
 
 /** Verifies username or email and PIN, with a temporary lockout per account */
@@ -240,14 +213,8 @@ async function verifyTeacherPin(teacherName, plainPin) {
   return {
     ok: true,
     status: 200,
-    teacher: {
-      version: teacher.session_version,
-      teacherId: teacher.teacher_id,
-      owner: teacher.history_key,
-      teacherName: teacher.teacher_name,
-      email: teacher.email,
-      school: teacher.school,
-    },
+    teacher: { version: teacher.session_version, teacherId: teacher.teacher_id, owner: teacher.history_key, teacherName: teacher.teacher_name,
+      email: teacher.email, school: teacher.school },
   };
 }
 
