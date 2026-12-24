@@ -1,9 +1,12 @@
-function BackButton({ onClick }) {
+export default function BackButton({ onClick, label = 'Back to categories' }) {
     return (
-        <button className="back-button" onClick={onClick}>
-            ← Back
+        <button
+        type="button"
+        className="back-button"
+        aria-label={label}
+        onClick={onClick}
+        >
+        ← Back
         </button>
-    )
+    );
 }
-
-export default BackButton

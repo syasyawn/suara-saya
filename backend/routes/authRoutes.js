@@ -16,13 +16,22 @@ const {
 
 const router = express.Router();
 
-// Limit guessing of the registration code
+// Limit repeated account creation and recovery attempts.
 const codeLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: 'Too many attempts. Please try again later.' },
+});
+
+// Soft IP-level limiter complementing per-account PIN lockout.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { authenticated: false, message: 'Too many login requests. Please try again shortly.' },
 });
 
 // Compare the submitted registration code with the one in .env
@@ -91,10 +100,17 @@ router.post('/reset-pin', codeLimiter, async (req, res) => {
   }
 });
 
-// POST /api/auth/verify-pin
-router.post('/verify-pin', async (req, res) => {
+// POST /api/auth/verify-pin -> username or email + PIN login, returns a token
+router.post('/verify-pin', loginLimiter, async (req, res) => {
   try {
-    const { teacherName, teacherPin } = req.body;
+    const { teacherName, teacherPin } = req.body || {};
+
+    if (typeof teacherName !== 'string' || !teacherName.trim() || !teacherPin) {
+      return res.status(400).json({
+        authenticated: false,
+        message: 'Enter your username or email and PIN.',
+      });
+    }
 
     const result = await verifyTeacherPin(teacherName, teacherPin);
 

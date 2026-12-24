@@ -216,3 +216,251 @@
   position: relative;
   z-index: 1;
 }
+
+/* ===== Member 1 Accessibility & Polish ===== */
+
+.category-card {
+  box-shadow: 0 4px 12px rgb(37 52 92 / 10%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgb(37 52 92 / 16%);
+}
+
+.category-card:active {
+  transform: scale(0.97);
+}
+
+.category-card:focus-visible,
+.picture-card:focus-visible,
+.emergency-button:focus-visible,
+.back-button:focus-visible,
+.spoken-banner-pill:focus-visible,
+.emergency-dialog button:focus-visible {
+  outline: 4px solid #304ba8;
+  outline-offset: 3px;
+}
+
+.category-page h1 {
+  color: #25345c;
+  text-shadow: 0 0 12px #effaff, 0 0 5px #effaff;
+}
+
+.emergency-button {
+  background: #d93829;
+  border-radius: 18px;
+  min-height: 64px;
+  box-shadow: 0 6px 16px rgb(178 43 33 / 28%);
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.emergency-button:hover {
+  background: #c02d20;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgb(178 43 33 / 36%);
+}
+
+.emergency-button:active {
+  transform: scale(0.97);
+}
+
+.picture-card span {
+  color: #25345c;
+}
+
+.picture-card-emoji {
+  font-size: 72px;
+  line-height: 130px;
+}
+
+.empty-category-message {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 24px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 92%);
+  color: #25345c;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.back-button {
+  background: rgb(255 255 255 / 92%);
+  border-radius: 16px;
+  padding: 10px 20px;
+  min-height: 48px;
+  font-weight: 600;
+  color: #25345c;
+  box-shadow: 0 3px 9px #23486c14;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.back-button:hover {
+  background: white;
+  color: #173b55;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-card,
+  .picture-card,
+  .emergency-button,
+  .back-button {
+    transition: none;
+  }
+}
+
+/* ===== Colorful & Child-Friendly Controls ===== */
+
+.category-top-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 54px;
+  gap: 14px;
+}
+
+.spoken-banner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #4f7cff 0%, #6c5ce7 100%);
+  color: white;
+  font: bold 18px Arial, sans-serif;
+  padding: 12px 22px;
+  border: 3px solid white;
+  border-radius: 999px;
+  min-height: 50px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 14px rgb(79 124 255 / 32%);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.spoken-banner-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgb(79 124 255 / 40%);
+}
+
+.spoken-banner-pill:active {
+  transform: scale(0.96);
+}
+
+.selected-picture {
+  outline: 5px solid #4f7cff;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf4ff 100%);
+  box-shadow: 0 10px 22px rgb(79 124 255 / 26%);
+}
+
+.emergency-dialog {
+  border: 5px solid #ff7675;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #fff9f2 0%, #ffeef0 100%);
+  color: #25345c;
+  text-align: center;
+  width: min(440px, 92vw);
+  padding: 32px 28px;
+  font-size: 20px;
+  box-shadow: 0 20px 50px rgb(37 52 92 / 28%);
+}
+
+.emergency-dialog-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff7675 0%, #ff9f43 100%);
+  font-size: 42px;
+  box-shadow: 0 8px 20px rgb(255 118 117 / 38%);
+}
+
+.emergency-dialog h2 {
+  color: #c92a2a;
+  margin: 0 0 10px;
+  font-size: 38px;
+  letter-spacing: -0.5px;
+}
+
+.emergency-dialog p {
+  margin: 0 0 24px;
+  color: #3d4f73;
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.emergency-dialog button {
+  background: linear-gradient(135deg, #2ecc71 0%, #16a085 100%);
+  color: white;
+  font: bold 19px Arial, sans-serif;
+  padding: 14px 32px;
+  border: 3px solid white;
+  border-radius: 999px;
+  min-height: 54px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgb(22 160 133 / 32%);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.emergency-dialog button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgb(22 160 133 / 40%);
+}
+
+.emergency-dialog button:active {
+  transform: scale(0.96);
+}
+
+.emergency-dialog::backdrop {
+  background: rgb(25 45 78 / 55%);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spoken-banner-pill,
+  .emergency-dialog button {
+    transition: none;
+  }
+}
+
+.teacher-link-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  color: #25345c;
+  font: bold 15px Arial, sans-serif;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgb(37 52 92 / 14%);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.teacher-link-btn:hover {
+  background: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgb(37 52 92 / 20%);
+}
+
+.teacher-link-btn:focus-visible {
+  outline: 4px solid #304ba8;
+  outline-offset: 3px;
+}

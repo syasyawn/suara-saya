@@ -84,7 +84,7 @@ export default function TeacherLogin() {
           Forgot PIN?
         </Link>
 
-        {notice && <p className="tauth-notice">{notice}</p>}
+        {notice && <p className="tauth-notice" role="status">{notice}</p>}
         {locked && (
           <p className="tauth-error" role="alert">
             Too many wrong attempts. Try again in {lockSeconds}s.
