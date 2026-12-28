@@ -1,15 +1,16 @@
-import { useRef } from 'react';
+import { useRef } from "react";
 
 const HELP_ITEM = {
-  id: 'quick-help',
-  category: 'Emergency',
-  phrase: 'I need help',
+  id: "quick-help",
+  category: "Emergency",
+  phrase: "I need help",
 };
 
 export default function EmergencyButton({ onSelect }) {
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
 
+  // Select the emergency phrase and display the emergency dialog
   function askForHelp() {
     onSelect(HELP_ITEM);
     dialogRef.current?.showModal?.();
@@ -43,6 +44,7 @@ export default function EmergencyButton({ onSelect }) {
         </div>
 
         <h2 id="help-title">I need help!</h2>
+
         <p id="help-instructions">
           Please show this screen to a teacher or a nearby adult.
         </p>
@@ -55,13 +57,14 @@ export default function EmergencyButton({ onSelect }) {
           >
             🔊 Ring again
           </button>
+
           <button
             ref={closeButtonRef}
             type="button"
             className="emergency-close-button"
             onClick={() => dialogRef.current?.close?.()}
           >
-            ← Back to board
+            Close
           </button>
         </div>
       </dialog>
