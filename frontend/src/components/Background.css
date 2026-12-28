@@ -15,8 +15,7 @@
 }
 
 /* ---------- Sun ---------- */
-/* Negative delays start the sun mid-sky so it's visible even if Calm
-   mode freezes it on load. Keep both durations identical. */
+/* Negative delays start the sun mid-sky. */
 .bg-sun-travel {
   position: absolute;
   top: 0;
@@ -136,9 +135,6 @@
   from { transform: rotate(-6deg); }
   to   { transform: rotate(6deg); }
 }
-
-/* ---------- Calm mode: freeze all background motion in place ---------- */
-.calm .bg-ambient { animation-play-state: paused; }
 
 /* ---------- Reduced motion: still scene ---------- */
 @media (prefers-reduced-motion: reduce) {

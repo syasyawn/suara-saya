@@ -1,9 +1,9 @@
-const API = import.meta.env.VITE_API_URL;
+export const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export async function postJson(path, body) {
     let res;
     try {
-        res = await fetch('${API}${path}', {
+        res = await fetch(API + path, {
             method: "POST",
             headers: { "Content-Type": "application/json"},
             body: JSON.stringify(body),

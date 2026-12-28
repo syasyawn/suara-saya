@@ -1,43 +1,73 @@
-function EmergencyButton() {
-  // Function to handle the emergency button click and play the speech
-  const handleClick = async () => {
-    try {
-      // Send a request to the backend to generate speech for the emergency phrase
-      const response = await fetch(
-        "http://localhost:5000/api/speech/generate",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ text: "I need help" }),
-        },
-      );
+import { useRef } from "react";
 
-      // Check whether the speech generation request was successful
-      if (!response.ok) {
-        throw new Error("Speech generation failed");
-      }
+const HELP_ITEM = {
+  id: "quick-help",
+  category: "Emergency",
+  phrase: "I need help",
+};
 
-      // Retrieve the audio URL returned by the backend
-      const data = await response.json();
+export default function EmergencyButton({ onSelect }) {
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
-      // Create an audio object and play the generated speech
-      const audio = new Audio(data.audioUrl);
-      await audio.play();
-    } catch (error) {
-      // Display an error message if audio generation or playback fails
-      console.error("Emergency audio error:", error);
-    }
-  };
+  // Select the emergency phrase and display the emergency dialog
+  function askForHelp() {
+    onSelect(HELP_ITEM);
+    dialogRef.current?.showModal?.();
+    closeButtonRef.current?.focus();
+  }
 
   return (
     <footer className="emergency-section">
-      <button className="emergency-button" onClick={handleClick}>
+      <button
+        type="button"
+        className="emergency-button"
+        aria-label="Emergency: I need help"
+        onClick={askForHelp}
+      >
         🔔 I NEED HELP!
       </button>
+
+      <dialog
+        ref={dialogRef}
+        className="emergency-dialog"
+        aria-labelledby="help-title"
+        aria-describedby="help-instructions"
+      >
+        <div className="emergency-alert-badge">EMERGENCY ALERT</div>
+
+        <div className="emergency-bell-wrap" aria-hidden="true">
+          <span className="emergency-bell-ring" />
+          <div className="emergency-dialog-icon">
+            <span className="emergency-bell-emoji">🔔</span>
+          </div>
+        </div>
+
+        <h2 id="help-title">I need help!</h2>
+
+        <p id="help-instructions">
+          Please show this screen to a teacher or a nearby adult.
+        </p>
+
+        <div className="emergency-dialog-actions">
+          <button
+            type="button"
+            className="emergency-replay-button"
+            onClick={() => onSelect(HELP_ITEM)}
+          >
+            🔊 Ring again
+          </button>
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="emergency-close-button"
+            onClick={() => dialogRef.current?.close?.()}
+          >
+            Close
+          </button>
+        </div>
+      </dialog>
     </footer>
   );
 }
-
-export default EmergencyButton;

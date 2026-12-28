@@ -11,7 +11,10 @@ export default function TeacherLogin() {
   const [lockSeconds, setLockSeconds] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
+  const { login, practice, boardTeacher } = useAuth();
+  const [switchTeacher, setSwitchTeacher] = useState(false);
+  const returningTeacher = practice?.teacherName || (!switchTeacher && boardTeacher);
+  const identifier = returningTeacher || name.trim();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from?.pathname || "/teacher/dashboard";
@@ -28,8 +31,8 @@ export default function TeacherLogin() {
     e.preventDefault();
     setError("");
 
-    if (!name.trim()) {
-      setError("Please enter your username.");
+    if (!identifier) {
+      setError("Enter your username or email.");
       return;
     }
     if (!/^\d{4,6}$/.test(pin)) {
@@ -39,7 +42,7 @@ export default function TeacherLogin() {
 
     setLoading(true);
     try {
-      await login(name.trim(), pin);
+      await login(identifier, pin);
       navigate(redirectTo, { replace: true });
     } catch (err) {
       if (err.status === 423) {
@@ -56,18 +59,24 @@ export default function TeacherLogin() {
   const locked = lockSeconds > 0;
 
   return (
-    <TeacherAuthLayout title="Login">
+    <TeacherAuthLayout title={returningTeacher ? "Teacher PIN" : "Teacher login"}>
+      {returningTeacher && (
+        <p className="tauth-info">
+          {practice ? `Enter your PIN to end ${practice.student.name}’s practice and return to the dashboard.`
+                    : "Enter your PIN to return to the teacher dashboard."}
+        </p>
+      )}
       <form onSubmit={handleSubmit}>
-        <TeacherField
+        {!returningTeacher && <TeacherField
           icon="user"
           type="text"
-          placeholder="Username"
+          placeholder="Username or email"
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoComplete="username"
           disabled={loading || locked}
           autoFocus
-        />
+        />}
         <TeacherField
           icon="lock"
           type="password"
@@ -76,7 +85,8 @@ export default function TeacherLogin() {
           placeholder="PIN"
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-          autoComplete="current-password"
+          autoComplete={returningTeacher ? "off" : "current-password"}
+          autoFocus={Boolean(returningTeacher)}
           disabled={loading || locked}
         />
 
@@ -84,7 +94,7 @@ export default function TeacherLogin() {
           Forgot PIN?
         </Link>
 
-        {notice && <p className="tauth-notice">{notice}</p>}
+        {notice && <p className="tauth-notice" role="status">{notice}</p>}
         {locked && (
           <p className="tauth-error" role="alert">
             Too many wrong attempts. Try again in {lockSeconds}s.
@@ -97,15 +107,22 @@ export default function TeacherLogin() {
         <button
           className="tauth-button"
           type="submit"
-          disabled={loading || locked || !name.trim() || pin.length < 4}
+          disabled={loading || locked || !identifier || pin.length < 4}
         >
-          {loading ? "Checking..." : "Login"}
+          {loading ? "Checking..." : practice ? "End practice" : returningTeacher ? "Unlock dashboard" : "Login"}
         </button>
       </form>
 
       <p className="tauth-foot">
-        New teacher? <Link to="/teacher/signup">Sign up</Link>
+        {returningTeacher || practice ? <Link to="/">Return to board</Link>
+          : <>New teacher? <Link to="/teacher/signup">Sign up</Link></>}
       </p>
+      {boardTeacher && !practice && !switchTeacher && (
+        <button type="button" className="tauth-switch" disabled={loading}
+          onClick={() => { setPin(""); setError(""); setSwitchTeacher(true); }}>
+          Sign in as another teacher
+        </button>
+      )}
     </TeacherAuthLayout>
   );
 }
