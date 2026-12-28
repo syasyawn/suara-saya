@@ -30,7 +30,7 @@ function App() {
     // An optional tone must never prevent speech or recording.
     try {
       if (item.id === 'quick-help') playEmergencySiren()
-      else playTapChime()
+      else if (!calm) playTapChime()
     } catch { /* Some devices disable Web Audio. */ }
     playPhrase(item)
     recordSelection(practice,item).catch(() => setSaveIssue(true))
@@ -43,9 +43,17 @@ function App() {
     ])
   )
 
+  const [calm, setCalm] = useState(() => {
+    try { return localStorage.getItem('calm') == '1' } catch { return false }
+  })
+
+  useEffect(() => {
+    try { localStorage.setItem('calm', calm ? '1' : '0') } catch { /* optional preference */}
+  }, [calm])
+
   return (
-    <div className="app">
-      <Background />
+    <div className={calm ? 'app calm' : 'app'}>    {/* changes */}
+      <Background calm={calm}/>
 
       <nav className="board-bar" aria-label="Board controls">
         {practice ? <StudentName name={practice.student.name} id={practice.student.id} practice /> :
@@ -53,6 +61,16 @@ function App() {
         <ConnectionStatus />
         <Link to="/teacher/login">{practice || boardTeacher ? '🔒 Back to teacher' : 'Teacher'}</Link>
       </nav>
+
+      {/* added: the calm button (don't delete this) */}
+      <button
+        className="calm-toggle"
+        onClick={() => setCalm((c) => !c)}
+        aria-pressed={calm}
+        aria-label="Toggle calm mode"
+      >
+        {calm ? '▶ Motion' : '⏸ Calm'}
+      </button>
       {audioIssue && <div className="board-notice" role="alert">{audioIssue}</div>}
       {saveIssue && <div className="board-notice" role="alert">Cannot save activity. Please tell your teacher.</div>}
 
